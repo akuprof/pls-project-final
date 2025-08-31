@@ -1,6 +1,6 @@
 # Overview
 
-A comprehensive Driver Management System built with Flask that provides separate portals for drivers and administrators. The system manages driver profiles, duty tracking, vehicle assignments, and financial calculations with a mobile-first approach for drivers and a dashboard interface for administrators.
+A comprehensive PLS TRAVELS built with Flask that provides separate portals for drivers and administrators. The system manages driver profiles, duty tracking, vehicle assignments, and financial calculations with a mobile-first approach for drivers and a dashboard interface for administrators.
 
 # User Preferences
 

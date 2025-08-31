@@ -1,4 +1,4 @@
-// Main JavaScript for Driver Management System
+// Main JavaScript for PLS TRAVELS
 
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize tooltips

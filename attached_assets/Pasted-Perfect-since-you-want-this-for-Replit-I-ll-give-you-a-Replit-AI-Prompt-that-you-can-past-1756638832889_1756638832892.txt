@@ -1,0 +1,173 @@
+Perfect ⚡ since you want this for **Replit**, I’ll give you a **Replit AI Prompt** that you can paste into Replit’s **AI Codegen / Replit Agent**. It will scaffold your **Driver Management WebApp** in **Next.js + Supabase** (best combo for auth, DB, file storage).
+
+---
+
+# 🚦 Replit Prompt
+
+👉 Paste this into Replit AI:
+
+---
+
+I want to build a **fullstack Driver Management WebApp** with **Driver Portal (mobile-first)** and **Admin Portal (dashboard)** using:
+
+* **Next.js (React + TailwindCSS)** for frontend
+* **Supabase** for authentication, database, and file storage (driver docs & photos)
+
+---
+
+### 👤 Driver Portal Features (Mobile-first PWA)
+
+* **Signup/Login with Supabase Auth** (phone/email OTP).
+
+* On first signup, driver fills **Profile Form**:
+
+  * Full Name, Phone, Address
+  * Upload Aadhar, Driving License, Selfie
+  * Bank Details
+
+* Status = "Pending Approval" until admin approves.
+
+* **Start Duty Form:**
+
+  * Auto-filled date & time
+  * Fuel level (dropdown + photo)
+  * Odometer reading (value + photo)
+  * Vehicle photo (optional)
+  * Remarks
+
+* **End Duty Form:**
+
+  * Auto-filled date & time
+  * Fuel level (dropdown + photo)
+  * Odometer reading (value + photo)
+  * Revenue Collected (Cash + QR payments)
+  * Expenses (parking, misc. + photo proof)
+  * Car condition (Clean/Dirty)
+  * Damage report (Yes/No + photo)
+  * Remarks
+  * System should calculate **Daily Pay** using formula:
+
+    * Revenue ≤ 2250 → Driver gets 30%
+    * Revenue > 2250 → Driver gets (30% of 2250) + (70% of surplus revenue)
+
+* Driver can view **Daily Earnings + Monthly Salary Statement**.
+
+---
+
+### 🖥️ Admin Portal Features
+
+* **Dashboard:** Total drivers (Active/Pending/Suspended), vehicles, ongoing duties.
+* **Driver Management:** Approve/reject drivers, view uploaded documents.
+* **Vehicle Management:** CRUD vehicles (reg\_no, model, insurance, fitness, status).
+* **Duty Assignment:** Assign 12-hour shifts with driver + vehicle.
+* **Reports:** Daily logs, monthly salary sheets (export PDF/Excel).
+* **Penalty Management:** Add penalties (traffic violation, negligence, damage).
+* **Contract Management:** Terminate/reinstate driver with 7 days’ notice.
+
+---
+
+### 🗄️ Database Schema (Supabase/Postgres)
+
+**users**
+
+* id (uuid, pk)
+* full\_name
+* phone
+* role (admin/driver)
+* created\_at
+
+**drivers**
+
+* id (uuid, pk)
+* user\_id (fk → users.id)
+* aadhar\_url
+* license\_url
+* selfie\_url
+* bank\_details
+* status (pending/active/rejected/terminated)
+
+**vehicles**
+
+* id (uuid, pk)
+* reg\_no
+* model
+* insurance\_expiry
+* fitness\_expiry
+* status
+
+**duties**
+
+* id (uuid, pk)
+* driver\_id (fk → drivers.id)
+* vehicle\_id (fk → vehicles.id)
+* start\_time
+* end\_time
+* status (ongoing/completed)
+
+**duty\_logs**
+
+* id (uuid, pk)
+* duty\_id (fk → duties.id)
+* log\_type (start/end)
+* fuel\_level
+* fuel\_photo
+* odometer
+* revenue\_cash
+* revenue\_qr
+* expenses
+* remarks
+* created\_at
+
+**penalties**
+
+* id (uuid, pk)
+* driver\_id
+* duty\_id
+* reason
+* amount
+* created\_at
+
+**salary\_statements**
+
+* id (uuid, pk)
+* driver\_id
+* month\_year
+* total\_earnings
+* penalties\_deductions
+* net\_salary
+* generated\_at
+
+**revenue\_targets**
+
+* id
+* daily\_target (default 2250)
+* share\_below\_target (default 30)
+* share\_above\_target (default 70)
+
+---
+
+### ⚙️ Tech Details
+
+* Next.js App Router
+* Tailwind CSS UI (mobile-first for driver, admin dashboard for desktop)
+* Supabase Auth (OTP login), Database (Postgres), Storage (file uploads)
+* Use Shadcn UI for admin dashboard components (cards, tables, charts)
+* PWA support for driver portal
+* Export salary reports as PDF/Excel
+
+---
+
+👉 Please scaffold the **fullstack project** in Replit with this structure:
+
+1. `/app` → Next.js frontend (driver + admin portals)
+2. `/lib/supabase.js` → Supabase client
+3. `/pages/api` → API routes for duties, salary, penalties
+4. `/components` → Reusable UI components
+
+---
+
+⚡ End of Prompt
+
+---
+
+Would you like me to also give you a **ready SQL migration script** (single copy-paste) for Supabase so you can set up all these tables instantly?

@@ -5,7 +5,7 @@ from wtforms.validators import DataRequired, Length, NumberRange, Optional
 from wtforms.widgets import TextArea
 
 class LoginForm(FlaskForm):
-    phone = StringField('Phone Number', validators=[DataRequired(), Length(min=10, max=15)])
+    phone = StringField('Phone Number', validators=[DataRequired(), Length(min=3, max=15)])
     password = PasswordField('Password', validators=[DataRequired()])
 
 class RegistrationForm(FlaskForm):

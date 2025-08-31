@@ -1,0 +1,145 @@
+
+{% extends "base.html" %}
+
+{% block title %}Duty Audit Dashboard - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-gavel me-2"></i>Duty Audit Dashboard
+            </h2>
+            <div>
+                <span class="badge bg-warning fs-6">{{ pending_duties|length }} Pending Review</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Company Terms Info -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Revenue Sharing Terms</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled mb-0">
+                            <li><i class="fas fa-target me-2 text-info"></i>Daily target: <strong>₹2,250</strong></li>
+                            <li><i class="fas fa-percentage me-2 text-info"></i>30% share on revenue up to target</li>
+                            <li><i class="fas fa-chart-line me-2 text-info"></i>70% share on revenue above target</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled mb-0">
+                            <li><i class="fas fa-car me-2 text-info"></i>Company provides: cab, fuel, toll</li>
+                            <li><i class="fas fa-clock me-2 text-info"></i>12-hour shifts daily</li>
+                            <li><i class="fas fa-calendar-alt me-2 text-info"></i>Monthly salary payment</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Duties -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clipboard-list me-2"></i>Duties Pending Audit
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if pending_duties %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Driver</th>
+                                    <th>Vehicle</th>
+                                    <th>Date</th>
+                                    <th>Revenue</th>
+                                    <th>Suggested Pay</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for duty, driver, user, vehicle in pending_duties %}
+                                    {% set end_log = duty.duty_logs | selectattr('log_type', 'equalto', 'end') | first %}
+                                    {% if end_log %}
+                                        {% set total_revenue = (end_log.revenue_cash or 0) + (end_log.revenue_qr or 0) %}
+                                        {% set suggested_pay = ((total_revenue * 0.3) if total_revenue <= 2250 else (2250 * 0.3 + (total_revenue - 2250) * 0.7)) %}
+                                    {% else %}
+                                        {% set total_revenue = 0 %}
+                                        {% set suggested_pay = 0 %}
+                                    {% endif %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-circle fa-lg me-2 text-muted"></i>
+                                            <div>
+                                                <div class="fw-bold">{{ user.full_name }}</div>
+                                                <small class="text-muted">{{ user.phone }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-dark">{{ vehicle.reg_no }}</span>
+                                        <small class="d-block text-muted">{{ vehicle.model }}</small>
+                                    </td>
+                                    <td>
+                                        {% if duty.end_time %}
+                                            <div>{{ duty.end_time.strftime('%Y-%m-%d') }}</div>
+                                            <small class="text-muted">{{ duty.end_time.strftime('%H:%M') }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-success">₹{{ "{:,.2f}".format(total_revenue) }}</div>
+                                        {% if end_log %}
+                                            <small class="text-muted">
+                                                Cash: ₹{{ "{:,.0f}".format(end_log.revenue_cash or 0) }} | 
+                                                QR: ₹{{ "{:,.0f}".format(end_log.revenue_qr or 0) }}
+                                            </small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-primary">₹{{ "{:,.2f}".format(suggested_pay) }}</div>
+                                        {% if total_revenue > 2250 %}
+                                            <small class="text-success">
+                                                <i class="fas fa-arrow-up me-1"></i>Above target
+                                            </small>
+                                        {% else %}
+                                            <small class="text-warning">
+                                                <i class="fas fa-arrow-down me-1"></i>Below target
+                                            </small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin.duty_detail', duty_id=duty.id) }}" 
+                                           class="btn btn-sm btn-primary">
+                                            <i class="fas fa-gavel me-1"></i>Review & Audit
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                        <h5>All duties audited</h5>
+                        <p>No completed duties are pending audit review.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

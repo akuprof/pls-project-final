@@ -49,6 +49,11 @@ class Duty(db.Model):
     start_time = db.Column(db.DateTime)
     end_time = db.Column(db.DateTime)
     status = db.Column(db.String(20), default='ongoing')  # 'ongoing', 'completed'
+    audit_status = db.Column(db.String(20), default='pending')  # 'pending', 'approved', 'rejected'
+    audit_notes = db.Column(db.Text)
+    audited_by = db.Column(db.Integer, db.ForeignKey('user.id'))
+    audited_at = db.Column(db.DateTime)
+    final_pay = db.Column(db.Float)  # Admin approved final pay amount
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships

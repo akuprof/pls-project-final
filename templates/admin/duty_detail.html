@@ -53,7 +53,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="row">
                     <div class="col-md-3">
                         <label class="form-label fw-bold">Start Time</label>
@@ -142,7 +142,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <!-- Revenue & Financial Info (End Log Only) -->
                                     {% if log.log_type == 'end' %}
                                     <div class="col-md-6">
@@ -170,7 +170,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <!-- Car Condition (End Log Only) -->
                                     <div class="col-md-6">
                                         <h6 class="border-bottom pb-2">Vehicle Condition</h6>
@@ -204,7 +204,7 @@
                                         </div>
                                     </div>
                                     {% endif %}
-                                    
+
                                     <!-- Remarks -->
                                     {% if log.remarks %}
                                     <div class="col-12">
@@ -214,7 +214,7 @@
                                         </div>
                                     </div>
                                     {% endif %}
-                                    
+
                                     <!-- Photos Section -->
                                     <div class="col-12">
                                         <h6 class="border-bottom pb-2">Uploaded Photos</h6>
@@ -304,4 +304,95 @@
         </div>
     </div>
 </div>
+
+<!-- Audit Section -->
+{% if duty.Duty.status == 'completed' %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-gavel me-2"></i>Audit & Approval
+            {% if duty.Duty.audit_status == 'pending' %}
+                <span class="badge bg-warning ms-2">Pending Review</span>
+            {% elif duty.Duty.audit_status == 'approved' %}
+                <span class="badge bg-success ms-2">Approved</span>
+            {% elif duty.Duty.audit_status == 'rejected' %}
+                <span class="badge bg-danger ms-2">Rejected</span>
+            {% endif %}
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if duty.Duty.audit_status == 'pending' %}
+            <!-- Audit Form -->
+            <form method="POST" action="{{ url_for('admin.audit_duty', duty_id=duty.Duty.id) }}">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Final Pay Amount</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" step="0.01" name="final_pay" class="form-control" 
+                                       value="{{ suggested_pay or 0 }}" required>
+                            </div>
+                            <small class="text-muted">Suggested: ₹{{ "%.2f"|format(suggested_pay or 0) }} (based on company terms)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Audit Notes</label>
+                            <textarea name="audit_notes" class="form-control" rows="3" 
+                                      placeholder="Enter audit notes, deductions, or comments..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="bg-light p-3 rounded mb-3">
+                            <h6>Company Terms Reference:</h6>
+                            <ul class="mb-0">
+                                <li>Daily target: ₹2,250</li>
+                                <li>30% share on revenue up to target</li>
+                                <li>70% share on revenue above target</li>
+                                <li>Deductions may apply for damages, violations, or negligence</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" name="action" value="approve" class="btn btn-success">
+                        <i class="fas fa-check me-1"></i>Approve & Generate Pay
+                    </button>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger">
+                        <i class="fas fa-times me-1"></i>Reject Duty
+                    </button>
+                </div>
+            </form>
+        {% else %}
+            <!-- Audit Results -->
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Audit Results</h6>
+                    <p><strong>Status:</strong> 
+                        {% if duty.Duty.audit_status == 'approved' %}
+                            <span class="text-success">Approved</span>
+                        {% else %}
+                            <span class="text-danger">Rejected</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Final Pay:</strong> ₹{{ "%.2f"|format(duty.Duty.final_pay or 0) }}</p>
+                    <p><strong>Audited By:</strong> Admin</p>
+                    <p><strong>Audit Date:</strong> {{ duty.Duty.audited_at.strftime('%Y-%m-%d %H:%M') if duty.Duty.audited_at else 'N/A' }}</p>
+                </div>
+                <div class="col-md-6">
+                    {% if duty.Duty.audit_notes %}
+                        <h6>Audit Notes</h6>
+                        <p class="text-muted">{{ duty.Duty.audit_notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
 {% endblock %}

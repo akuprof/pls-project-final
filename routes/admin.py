@@ -222,6 +222,7 @@ def duties():
     
     page = request.args.get('page', 1, type=int)
     status_filter = request.args.get('status', 'all')
+    audit_filter = request.args.get('audit', 'all')
     
     query = db.session.query(Duty, Driver, User, Vehicle).join(
         Driver, Duty.driver_id == Driver.id
@@ -234,18 +235,45 @@ def duties():
     if status_filter != 'all':
         query = query.filter(Duty.status == status_filter)
     
+    if audit_filter != 'all':
+        query = query.filter(Duty.audit_status == audit_filter)
+    
     duties = query.order_by(Duty.created_at.desc()).paginate(
         page=page, per_page=15, error_out=False
     )
     
-    return render_template('admin/duties.html', duties=duties, status_filter=status_filter)
+    return render_template('admin/duties.html', 
+                         duties=duties, 
+                         status_filter=status_filter,
+                         audit_filter=audit_filter)
+
+@admin_bp.route('/audit')
+@login_required
+@admin_required
+def audit_dashboard():
+    from app import db
+    from models import Driver, User, Vehicle, Duty, DutyLog
+    
+    # Get completed duties pending audit
+    pending_duties = db.session.query(Duty, Driver, User, Vehicle).join(
+        Driver, Duty.driver_id == Driver.id
+    ).join(
+        User, Driver.user_id == User.id
+    ).join(
+        Vehicle, Duty.vehicle_id == Vehicle.id
+    ).filter(
+        Duty.status == 'completed',
+        Duty.audit_status == 'pending'
+    ).order_by(Duty.end_time.desc()).all()
+    
+    return render_template('admin/audit_dashboard.html', pending_duties=pending_duties)
 
 @admin_bp.route('/duties/<int:duty_id>')
 @login_required
 @admin_required
 def duty_detail(duty_id):
     from app import db
-    from models import Driver, User, Vehicle, Duty, DutyLog
+    from models import Driver, User, Vehicle, Duty, DutyLog, RevenueTarget
     
     duty = db.session.query(Duty, Driver, User, Vehicle).join(
         Driver, Duty.driver_id == Driver.id
@@ -257,7 +285,64 @@ def duty_detail(duty_id):
     
     duty_logs = DutyLog.query.filter_by(duty_id=duty_id).order_by(DutyLog.created_at).all()
     
-    return render_template('admin/duty_detail.html', duty=duty, duty_logs=duty_logs)
+    # Calculate suggested pay based on revenue target
+    end_log = DutyLog.query.filter_by(duty_id=duty_id, log_type='end').first()
+    suggested_pay = 0
+    if end_log:
+        total_revenue = (end_log.revenue_cash or 0) + (end_log.revenue_qr or 0)
+        suggested_pay = calculate_driver_pay(total_revenue)
+    
+    return render_template('admin/duty_detail.html', 
+                         duty=duty, 
+                         duty_logs=duty_logs, 
+                         suggested_pay=suggested_pay)
+
+@admin_bp.route('/duties/<int:duty_id>/audit', methods=['POST'])
+@login_required
+@admin_required
+def audit_duty(duty_id):
+    from app import db
+    from models import Duty
+    
+    duty = Duty.query.get_or_404(duty_id)
+    
+    action = request.form.get('action')
+    audit_notes = request.form.get('audit_notes', '')
+    final_pay = request.form.get('final_pay', type=float)
+    
+    if action == 'approve':
+        duty.audit_status = 'approved'
+        duty.final_pay = final_pay
+        flash('Duty approved successfully', 'success')
+    elif action == 'reject':
+        duty.audit_status = 'rejected'
+        duty.final_pay = 0
+        flash('Duty rejected', 'warning')
+    
+    duty.audit_notes = audit_notes
+    duty.audited_by = current_user.id
+    duty.audited_at = datetime.utcnow()
+    
+    db.session.commit()
+    
+    return redirect(url_for('admin.duty_detail', duty_id=duty_id))
+
+def calculate_driver_pay(total_revenue):
+    """Calculate driver's pay based on company terms"""
+    # Company terms: ₹2,250 daily target
+    # 30% on revenue up to target
+    # 70% on revenue above target
+    daily_target = 2250
+    share_below = 30
+    share_above = 70
+    
+    if total_revenue <= daily_target:
+        return total_revenue * (share_below / 100)
+    else:
+        base_pay = daily_target * (share_below / 100)
+        surplus = total_revenue - daily_target
+        surplus_pay = surplus * (share_above / 100)
+        return base_pay + surplus_pay
 
 @admin_bp.route('/reports', methods=['GET', 'POST'])
 @login_required

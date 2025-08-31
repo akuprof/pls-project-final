@@ -24,22 +24,16 @@ def save_file(file, prefix=''):
     return None
 
 def calculate_daily_pay(total_revenue):
-    """Calculate driver's daily pay based on revenue target system"""
-    target = RevenueTarget.query.first()
-    if not target:
-        # Default values if no target is set
-        daily_target = 2250
-        share_below = 30
-        share_above = 70
-    else:
-        daily_target = target.daily_target
-        share_below = target.share_below_target
-        share_above = target.share_above_target
+    """Calculate driver's daily pay based on company terms"""
+    # Company standard terms - fixed rates
+    daily_target = 2250
+    share_below = 30  # 30% on revenue up to target
+    share_above = 70  # 70% on revenue above target
     
     if total_revenue <= daily_target:
         return total_revenue * (share_below / 100)
     else:
-        base_pay = daily_target * (share_below / 100)
+        base_pay = daily_target * (share_below / 100)  # ₹675 for first ₹2250
         surplus = total_revenue - daily_target
         surplus_pay = surplus * (share_above / 100)
         return base_pay + surplus_pay

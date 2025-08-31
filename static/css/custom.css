@@ -446,8 +446,8 @@ body {
 }
 
 /* Kanban responsive design */
-@media (max-width: 1200px) {
-    .kanban-board .col-xl-3 {
+@media (max-width: 992px) {
+    .kanban-board .col-lg-6 {
         margin-bottom: 1rem;
     }
 }

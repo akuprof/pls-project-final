@@ -251,7 +251,7 @@ def reports():
             extract('month', DutyLog.created_at) == current_month,
             extract('year', DutyLog.created_at) == current_year
         )
-    ).group_by(User.id, User.full_name).order_by('total_revenue desc').limit(10).all()
+    ).group_by(User.id, User.full_name).order_by(func.sum(DutyLog.revenue_cash + DutyLog.revenue_qr).desc()).limit(10).all()
     
     return render_template('admin/reports.html',
                          monthly_revenue=monthly_revenue,

@@ -366,6 +366,109 @@ function trackEvent(category, action, label = null, value = null) {
     // });
 }
 
+// Kanban Board Functionality
+function initializeKanban() {
+    const kanbanCards = document.querySelectorAll('.kanban-card');
+    const kanbanColumns = document.querySelectorAll('.kanban-column');
+    
+    // Add hover effects and card animations
+    kanbanCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Auto-refresh card counts
+    updateKanbanCounts();
+    
+    // Add smooth scrolling for kanban columns
+    kanbanColumns.forEach(column => {
+        const body = column.querySelector('.kanban-body');
+        if (body) {
+            body.style.scrollBehavior = 'smooth';
+        }
+    });
+}
+
+function updateKanbanCounts() {
+    const columns = {
+        'pending': document.querySelectorAll('.kanban-card[data-driver-id]').length,
+        'active': 0,
+        'rejected': 0,
+        'terminated': 0
+    };
+    
+    // Count cards in each column
+    document.querySelectorAll('.kanban-column').forEach((column, index) => {
+        const cards = column.querySelectorAll('.kanban-card');
+        const badge = column.querySelector('.badge');
+        if (badge) {
+            badge.textContent = cards.length;
+        }
+    });
+}
+
+// Enhanced form submission with loading states
+function enhanceKanbanForms() {
+    const forms = document.querySelectorAll('.kanban-card form');
+    
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const button = this.querySelector('button[type="submit"]');
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                
+                // Re-enable after 3 seconds as fallback
+                setTimeout(() => {
+                    button.disabled = false;
+                }, 3000);
+            }
+        });
+    });
+}
+
+// Filter kanban cards
+function filterKanbanCards(searchTerm) {
+    const cards = document.querySelectorAll('.kanban-card');
+    
+    cards.forEach(card => {
+        const nameElement = card.querySelector('h6');
+        const phoneElement = card.querySelector('small');
+        
+        if (nameElement && phoneElement) {
+            const name = nameElement.textContent.toLowerCase();
+            const phone = phoneElement.textContent.toLowerCase();
+            const matches = name.includes(searchTerm.toLowerCase()) || 
+                          phone.includes(searchTerm.toLowerCase());
+            
+            card.style.display = matches ? 'block' : 'none';
+        }
+    });
+    
+    updateKanbanCounts();
+}
+
+// Compact view toggle
+function toggleKanbanCompactView() {
+    const kanbanBoard = document.querySelector('.kanban-board');
+    if (kanbanBoard) {
+        kanbanBoard.classList.toggle('compact-view');
+    }
+}
+
+// Initialize kanban when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    if (document.querySelector('.kanban-board')) {
+        initializeKanban();
+        enhanceKanbanForms();
+    }
+});
+
 // Error handling
 window.addEventListener('error', function(e) {
     console.error('JavaScript Error:', e.error);

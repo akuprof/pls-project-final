@@ -81,37 +81,82 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Mobile-specific enhancements
-    if (window.innerWidth <= 768) {
-        // Optimize touch interactions
-        var buttons = document.querySelectorAll('.btn');
-        buttons.forEach(function(button) {
-            button.style.minHeight = '44px'; // Minimum touch target size
-        });
+    function initMobileEnhancements() {
+        if (window.innerWidth <= 768) {
+            // Optimize touch interactions
+            var buttons = document.querySelectorAll('.btn');
+            buttons.forEach(function(button) {
+                button.style.minHeight = '44px'; // Minimum touch target size
+                button.style.minWidth = '44px';
+            });
 
-        // Add swipe gesture for mobile navigation
-        var startX = 0;
-        var startY = 0;
-        
-        document.addEventListener('touchstart', function(e) {
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-        });
-        
-        document.addEventListener('touchend', function(e) {
-            var endX = e.changedTouches[0].clientX;
-            var endY = e.changedTouches[0].clientY;
-            var diffX = startX - endX;
-            var diffY = startY - endY;
+            // Add swipe gesture for mobile navigation
+            var startX = 0;
+            var startY = 0;
             
-            // Swipe right to go back (only if horizontal swipe is dominant)
-            if (Math.abs(diffX) > Math.abs(diffY) && diffX < -100) {
-                var backButton = document.querySelector('[data-back-button]');
-                if (backButton) {
-                    backButton.click();
+            document.addEventListener('touchstart', function(e) {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                var endX = e.changedTouches[0].clientX;
+                var endY = e.changedTouches[0].clientY;
+                var diffX = startX - endX;
+                var diffY = startY - endY;
+                
+                // Swipe right to go back (only if horizontal swipe is dominant)
+                if (Math.abs(diffX) > Math.abs(diffY) && diffX < -100) {
+                    var backButton = document.querySelector('[data-back-button]');
+                    if (backButton) {
+                        backButton.click();
+                    }
                 }
-            }
-        });
+            });
+
+            // Add pull-to-refresh for kanban boards
+            var kanbanBodies = document.querySelectorAll('.kanban-body');
+            kanbanBodies.forEach(function(body) {
+                var startY = 0;
+                var pullDistance = 0;
+                var isRefreshing = false;
+
+                body.addEventListener('touchstart', function(e) {
+                    if (body.scrollTop === 0) {
+                        startY = e.touches[0].clientY;
+                    }
+                });
+
+                body.addEventListener('touchmove', function(e) {
+                    if (body.scrollTop === 0 && !isRefreshing) {
+                        pullDistance = e.touches[0].clientY - startY;
+                        if (pullDistance > 60) {
+                            // Visual feedback for pull to refresh
+                            body.style.transform = 'translateY(' + Math.min(pullDistance / 3, 20) + 'px)';
+                        }
+                    }
+                });
+
+                body.addEventListener('touchend', function(e) {
+                    if (pullDistance > 60 && !isRefreshing) {
+                        isRefreshing = true;
+                        // Trigger refresh
+                        setTimeout(function() {
+                            window.location.reload();
+                        }, 500);
+                    }
+                    body.style.transform = 'translateY(0)';
+                    pullDistance = 0;
+                });
+            });
+        }
     }
+
+    // Call on load and resize
+    initMobileEnhancements();
+    window.addEventListener('resize', function() {
+        setTimeout(initMobileEnhancements, 100);
+    });
 
     // Progressive Web App (PWA) installation
     let deferredPrompt;

@@ -49,6 +49,15 @@ def dashboard():
         )
     ).scalar() or 0
     
+    # Get recent activities (last 10 duties)
+    recent_duties = db.session.query(Duty, Driver, User, Vehicle).join(
+        Driver, Duty.driver_id == Driver.id
+    ).join(
+        User, Driver.user_id == User.id
+    ).join(
+        Vehicle, Duty.vehicle_id == Vehicle.id
+    ).order_by(Duty.created_at.desc()).limit(10).all()
+    
     return render_template('admin/dashboard.html',
                          total_drivers=total_drivers,
                          active_drivers=active_drivers,
@@ -56,7 +65,8 @@ def dashboard():
                          total_vehicles=total_vehicles,
                          available_vehicles=available_vehicles,
                          ongoing_duties=ongoing_duties,
-                         today_revenue=today_revenue)
+                         today_revenue=today_revenue,
+                         recent_duties=recent_duties)
 
 @admin_bp.route('/drivers')
 @login_required
@@ -105,6 +115,52 @@ def add_vehicle():
         return redirect(url_for('admin.vehicles'))
     
     return render_template('admin/add_vehicle.html', form=form)
+
+@admin_bp.route('/duties')
+@login_required
+@admin_required
+def duties():
+    from app import db
+    from models import Driver, User, Vehicle, Duty, DutyLog
+    
+    page = request.args.get('page', 1, type=int)
+    status_filter = request.args.get('status', 'all')
+    
+    query = db.session.query(Duty, Driver, User, Vehicle).join(
+        Driver, Duty.driver_id == Driver.id
+    ).join(
+        User, Driver.user_id == User.id
+    ).join(
+        Vehicle, Duty.vehicle_id == Vehicle.id
+    )
+    
+    if status_filter != 'all':
+        query = query.filter(Duty.status == status_filter)
+    
+    duties = query.order_by(Duty.created_at.desc()).paginate(
+        page=page, per_page=15, error_out=False
+    )
+    
+    return render_template('admin/duties.html', duties=duties, status_filter=status_filter)
+
+@admin_bp.route('/duties/<int:duty_id>')
+@login_required
+@admin_required
+def duty_detail(duty_id):
+    from app import db
+    from models import Driver, User, Vehicle, Duty, DutyLog
+    
+    duty = db.session.query(Duty, Driver, User, Vehicle).join(
+        Driver, Duty.driver_id == Driver.id
+    ).join(
+        User, Driver.user_id == User.id
+    ).join(
+        Vehicle, Duty.vehicle_id == Vehicle.id
+    ).filter(Duty.id == duty_id).first_or_404()
+    
+    duty_logs = DutyLog.query.filter_by(duty_id=duty_id).order_by(DutyLog.created_at).all()
+    
+    return render_template('admin/duty_detail.html', duty=duty, duty_logs=duty_logs)
 
 @admin_bp.route('/reports', methods=['GET', 'POST'])
 @login_required

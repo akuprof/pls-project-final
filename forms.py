@@ -21,6 +21,7 @@ class DriverProfileForm(FlaskForm):
     bank_details = TextAreaField('Bank Details', validators=[DataRequired()], widget=TextArea())
 
 class StartDutyForm(FlaskForm):
+    vehicle_id = SelectField('Select Vehicle', choices=[], validators=[DataRequired()])
     fuel_level = SelectField('Fuel Level', choices=[
         ('full', 'Full'),
         ('3/4', '3/4 Full'),

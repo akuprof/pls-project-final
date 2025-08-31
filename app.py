@@ -79,6 +79,11 @@ app.register_blueprint(admin_bp, url_prefix='/admin')
 
 from flask import render_template, redirect, url_for
 from flask_login import current_user
+from datetime import datetime
+
+@app.context_processor
+def inject_datetime():
+    return {'moment': datetime}
 
 @app.route('/')
 def index():

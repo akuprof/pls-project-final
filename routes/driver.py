@@ -146,10 +146,19 @@ def start_duty():
         return redirect(url_for('driver.dashboard'))
     
     form = StartDutyForm()
+    # Populate vehicle choices dynamically
+    form.vehicle_id.choices = [(str(v.id), f"{v.reg_no} - {v.model}") for v in available_vehicles]
     
     if form.validate_on_submit():
-        # Assign first available vehicle (in real app, this would be admin-assigned)
-        vehicle = available_vehicles[0]
+        # Get the selected vehicle
+        selected_vehicle_id = int(form.vehicle_id.data)
+        vehicle = Vehicle.query.get(selected_vehicle_id)
+        
+        # Verify the vehicle is still available
+        if not vehicle or vehicle.status != 'available':
+            flash('Selected vehicle is no longer available. Please choose another.', 'error')
+            return redirect(url_for('driver.start_duty'))
+        
         vehicle.status = 'assigned'
         
         # Create new duty

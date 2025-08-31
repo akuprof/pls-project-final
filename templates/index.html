@@ -1,222 +1,91 @@
 {% extends "base.html" %}
 
 {% block content %}
-<!-- Hero Section -->
-<div class="hero-section text-center text-white py-5 mb-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <h1 class="display-3 fw-bold mb-4">
-                    ✨ PLS Travels
-                </h1>
-                <h2 class="h3 mb-4">
-                    Chennai ↔ Thoothukudi Bus Service
-                </h2>
-                <p class="lead mb-4">
-                    🚍 Comfortable. Affordable. On Time.
-                </p>
-                <div class="alert alert-warning d-inline-block mb-4">
-                    <h5 class="mb-2">🆕 Now Launching Our New Premium Passenger Service!</h5>
-                    <p class="mb-0">📍 Route: Chennai ⇆ Thoothukudi</p>
-                    <p class="mb-0">📅 Daily Trips | ⏰ Day & Night Services | 🪑 Pushback & Sleeper Seats</p>
-                </div>
-            </div>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-bus text-primary me-3"></i>
+                PLS TRAVELS
+            </h1>
+            <p class="lead text-muted">
+                Professional transportation and fleet management solutions
+            </p>
         </div>
-    </div>
-</div>
 
-<div class="container">
+        <!-- Coming Soon Notice -->
+        <div class="alert alert-info text-center mb-5">
+            <h4 class="mb-3">🚍 Chennai ↔ Thoothukudi Bus Service</h4>
+            <h5 class="text-primary mb-3">COMING SOON...</h5>
+            <p class="mb-2">📞 For booking inquiries: +91 90251 74373 | +91 93450 46474</p>
+            <p class="mb-0"><small class="text-muted">Comfortable • Affordable • On Time</small></p>
+        </div>
 
-<!-- Booking Section -->
-<div class="row mb-5">
-    <div class="col-12">
-        <div class="card border-primary">
-            <div class="card-header bg-primary text-white text-center">
-                <h3 class="mb-0">📞 Book Your Tickets Now</h3>
-            </div>
-            <div class="card-body text-center">
-                <h5 class="mb-4">📱 Call / WhatsApp:</h5>
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <a href="tel:+919025174373" class="btn btn-success btn-lg w-100">
-                            <i class="fas fa-phone me-2"></i>+91 90251 74373
-                        </a>
-                    </div>
-                    <div class="col-md-6">
-                        <a href="https://wa.me/919345046474" class="btn btn-success btn-lg w-100" target="_blank">
-                            <i class="fab fa-whatsapp me-2"></i>+91 93450 46474
-                        </a>
+        <!-- Access Panel -->
+        {% if not current_user.is_authenticated %}
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-user-plus fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">New Driver?</h5>
+                            <p class="card-text">Join our fleet and start earning. Register your profile and get approved by our admin team.</p>
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-success">
+                                <i class="fas fa-user-plus me-2"></i>Register Now
+                            </a>
+                        </div>
                     </div>
                 </div>
                 
-                <div class="alert alert-info">
-                    <h6>🎟️ How to Book?</h6>
-                    <ol class="text-start mb-0">
-                        <li>Call or WhatsApp us with your travel date</li>
-                        <li>Choose your seat type (Seater / Sleeper)</li>
-                        <li>Get instant confirmation</li>
-                    </ol>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-sign-in-alt fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Existing User?</h5>
+                            <p class="card-text">Access your dashboard to manage duties, view earnings, and track your performance.</p>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
 
-<!-- Staff Login Section -->
-{% if not current_user.is_authenticated %}
-<div class="row mb-5">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header bg-secondary text-white text-center">
-                <h5 class="mb-0">Staff Access</h5>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="card h-100">
-                            <div class="card-body text-center">
-                                <i class="fas fa-user-plus fa-2x text-success mb-3"></i>
-                                <h6 class="card-title">New Driver?</h6>
-                                <p class="card-text small">Join our team and start driving with PLS Travels.</p>
-                                <a href="{{ url_for('auth.register') }}" class="btn btn-outline-success btn-sm">
-                                    <i class="fas fa-user-plus me-2"></i>Register
-                                </a>
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-info-circle me-2"></i>System Features
+                            </h5>
+                            <div class="row g-3 mt-3">
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-mobile-alt fa-2x text-info mb-2"></i>
+                                        <h6>Mobile First</h6>
+                                        <small class="text-muted">Optimized for mobile devices</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                        <h6>Duty Tracking</h6>
+                                        <small class="text-muted">Start and end duty logging</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-money-bill-wave fa-2x text-success mb-2"></i>
+                                        <h6>Earnings</h6>
+                                        <small class="text-muted">Track daily and monthly earnings</small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="card h-100">
-                            <div class="card-body text-center">
-                                <i class="fas fa-sign-in-alt fa-2x text-primary mb-3"></i>
-                                <h6 class="card-title">Staff Login</h6>
-                                <p class="card-text small">Access driver/admin dashboard.</p>
-                                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm">
-                                    <i class="fas fa-sign-in-alt me-2"></i>Login
-                                </a>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
     </div>
-</div>
-{% endif %}
-
-<!-- Why Choose Us -->
-<div class="row mb-5">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header bg-info text-white text-center">
-                <h4 class="mb-0">🎯 Why Travel With PLS Travels?</h4>
-            </div>
-            <div class="card-body">
-                <div class="row g-4">
-                    <div class="col-md-6 col-lg-4">
-                        <div class="text-center">
-                            <i class="fas fa-snowflake fa-3x text-info mb-3"></i>
-                            <h6>✅ Luxury AC Buses</h6>
-                            <small class="text-muted">Comfortable travel experience</small>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4">
-                        <div class="text-center">
-                            <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
-                            <h6>✅ Safe & Professional Drivers</h6>
-                            <small class="text-muted">Experienced and licensed drivers</small>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4">
-                        <div class="text-center">
-                            <i class="fas fa-money-bill-wave fa-3x text-success mb-3"></i>
-                            <h6>✅ Affordable Prices</h6>
-                            <small class="text-muted">Best value for money</small>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4">
-                        <div class="text-center">
-                            <i class="fas fa-clock fa-3x text-warning mb-3"></i>
-                            <h6>✅ On-Time Departures</h6>
-                            <small class="text-muted">Punctual service guarantee</small>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4">
-                        <div class="text-center">
-                            <i class="fas fa-headset fa-3x text-primary mb-3"></i>
-                            <h6>✅ 24x7 Support</h6>
-                            <small class="text-muted">WhatsApp & Call support</small>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-4">
-                        <div class="text-center">
-                            <i class="fas fa-star fa-3x text-warning mb-3"></i>
-                            <h6>✅ Premium Service</h6>
-                            <small class="text-muted">Quality you can trust</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Route Information -->
-<div class="row mb-5">
-    <div class="col-md-6">
-        <div class="card h-100">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0">🏁 Boarding Points (Chennai)</h5>
-            </div>
-            <div class="card-body">
-                <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><i class="fas fa-map-marker-alt text-success me-2"></i>Koyambedu</li>
-                    <li class="mb-2"><i class="fas fa-map-marker-alt text-success me-2"></i>Tambaram</li>
-                    <li class="mb-2"><i class="fas fa-map-marker-alt text-success me-2"></i>Perungalathur</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card h-100">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">🎯 Drop Points (Thoothukudi)</h5>
-            </div>
-            <div class="card-body">
-                <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><i class="fas fa-map-marker-alt text-primary me-2"></i>Old Bus Stand</li>
-                    <li class="mb-2"><i class="fas fa-map-marker-alt text-primary me-2"></i>New Bus Stand</li>
-                    <li class="mb-2"><i class="fas fa-map-marker-alt text-primary me-2"></i>Main Junction</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Special Offer -->
-<div class="row mb-5">
-    <div class="col-12">
-        <div class="card border-warning">
-            <div class="card-header bg-warning text-dark text-center">
-                <h4 class="mb-0">🌟 Introductory Offer</h4>
-            </div>
-            <div class="card-body text-center">
-                <h5 class="text-warning">🎉 Special discounted fares for the first 100 bookings!</h5>
-                <p class="mb-3">Don't miss out on our launch offer - Book now and save!</p>
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <a href="tel:+919025174373" class="btn btn-warning btn-lg w-100">
-                            <i class="fas fa-phone me-2"></i>Call to Book Now
-                        </a>
-                    </div>
-                    <div class="col-md-6">
-                        <a href="https://wa.me/919345046474" class="btn btn-success btn-lg w-100" target="_blank">
-                            <i class="fab fa-whatsapp me-2"></i>WhatsApp Booking
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 </div>
 {% endblock %}

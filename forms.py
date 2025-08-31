@@ -69,3 +69,26 @@ class VehicleForm(FlaskForm):
 class PenaltyForm(FlaskForm):
     reason = StringField('Reason', validators=[DataRequired(), Length(max=255)])
     amount = FloatField('Amount', validators=[DataRequired(), NumberRange(min=0)])
+
+class ReportFilterForm(FlaskForm):
+    report_type = SelectField('Report Type', choices=[
+        ('revenue_summary', 'Revenue Summary'),
+        ('driver_performance', 'Driver Performance'),
+        ('vehicle_utilization', 'Vehicle Utilization'),
+        ('duty_analysis', 'Duty Analysis'),
+        ('financial_report', 'Financial Report'),
+        ('penalties_report', 'Penalties Report')
+    ], validators=[DataRequired()])
+    
+    date_from = DateField('From Date', validators=[DataRequired()])
+    date_to = DateField('To Date', validators=[DataRequired()])
+    
+    driver_id = SelectField('Driver (Optional)', choices=[('', 'All Drivers')], validators=[Optional()])
+    vehicle_id = SelectField('Vehicle (Optional)', choices=[('', 'All Vehicles')], validators=[Optional()])
+    
+    export_format = SelectField('Export Format', choices=[
+        ('view', 'View Online'),
+        ('pdf', 'Download PDF')
+    ], validators=[DataRequired()], default='view')
+    
+    include_charts = BooleanField('Include Charts in PDF', default=True)

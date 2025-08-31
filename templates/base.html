@@ -97,9 +97,9 @@
                         <i class="fas fa-clock"></i>
                         <span>Duties</span>
                     </a>
-                    <a href="{{ url_for('admin.revenue_targets') }}" class="sidebar-link {% if request.endpoint == 'admin.revenue_targets' %}active{% endif %}">
-                        <i class="fas fa-target"></i>
-                        <span>Targets</span>
+                    <a href="{{ url_for('admin.penalties') }}" class="sidebar-link {% if request.endpoint == 'admin.penalties' %}active{% endif %}">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Penalties</span>
                     </a>
                     <a href="{{ url_for('admin.reports') }}" class="sidebar-link {% if request.endpoint == 'admin.reports' %}active{% endif %}">
                         <i class="fas fa-chart-bar"></i>

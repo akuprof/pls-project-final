@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Advanced Reports & Analytics
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="row g-3">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="col-md-6">
+                        {{ form.report_type.label(class="form-label") }}
+                        {{ form.report_type(class="form-select") }}
+                    </div>
+                    
+                    <div class="col-md-3">
+                        {{ form.date_from.label(class="form-label") }}
+                        {{ form.date_from(class="form-control") }}
+                    </div>
+                    
+                    <div class="col-md-3">
+                        {{ form.date_to.label(class="form-label") }}
+                        {{ form.date_to(class="form-control") }}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.driver_id.label(class="form-label") }}
+                        {{ form.driver_id(class="form-select") }}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.vehicle_id.label(class="form-label") }}
+                        {{ form.vehicle_id(class="form-select") }}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.export_format.label(class="form-label") }}
+                        {{ form.export_format(class="form-select") }}
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-check">
+                            {{ form.include_charts(class="form-check-input") }}
+                            {{ form.include_charts.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search me-2"></i>Generate Report
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary ms-2" onclick="resetForm()">
+                            <i class="fas fa-undo me-2"></i>Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if report_data %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    {{ report_data.report_type.replace('_', ' ').title() }} Report
+                </h5>
+                <span class="badge bg-info">{{ report_data.date_range }}</span>
+            </div>
+            <div class="card-body">
+                
+                <!-- Revenue Summary Report -->
+                {% if report_data.report_type == 'revenue_summary' and report_data.revenue_stats %}
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card card text-white">
+                            <div class="card-body text-center">
+                                <h3 class="stat-value">₹{{ "{:,.2f}".format(report_data.revenue_stats.total_revenue or 0) }}</h3>
+                                <p class="stat-label mb-0">Total Revenue</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card card text-white">
+                            <div class="card-body text-center">
+                                <h3 class="stat-value">₹{{ "{:,.2f}".format(report_data.revenue_stats.total_pay or 0) }}</h3>
+                                <p class="stat-label mb-0">Driver Payments</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card card text-white">
+                            <div class="card-body text-center">
+                                <h3 class="stat-value">{{ report_data.revenue_stats.total_duties or 0 }}</h3>
+                                <p class="stat-label mb-0">Total Duties</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card card text-white">
+                            <div class="card-body text-center">
+                                <h3 class="stat-value">₹{{ "{:,.2f}".format(report_data.profit_margin or 0) }}</h3>
+                                <p class="stat-label mb-0">Profit Margin</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if report_data.daily_breakdown %}
+                <h6>Daily Revenue Breakdown</h6>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Revenue</th>
+                                <th>Driver Pay</th>
+                                <th>Duties</th>
+                                <th>Avg per Duty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day in report_data.daily_breakdown %}
+                            <tr>
+                                <td>{{ day.date.strftime('%Y-%m-%d') }}</td>
+                                <td>₹{{ "{:,.2f}".format(day.revenue or 0) }}</td>
+                                <td>₹{{ "{:,.2f}".format(day.pay or 0) }}</td>
+                                <td>{{ day.duties }}</td>
+                                <td>₹{{ "{:,.2f}".format((day.revenue or 0) / day.duties if day.duties > 0 else 0) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                {% endif %}
+                
+                <!-- Driver Performance Report -->
+                {% if report_data.report_type == 'driver_performance' and report_data.driver_stats %}
+                <h6>Top Performing Drivers</h6>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Driver Name</th>
+                                <th>Total Revenue</th>
+                                <th>Total Pay</th>
+                                <th>Duties</th>
+                                <th>Avg Revenue</th>
+                                <th>Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for driver in report_data.driver_stats[:10] %}
+                            <tr>
+                                <td>{{ driver.full_name }}</td>
+                                <td>₹{{ "{:,.2f}".format(driver.total_revenue or 0) }}</td>
+                                <td>₹{{ "{:,.2f}".format(driver.total_pay or 0) }}</td>
+                                <td>{{ driver.total_duties or 0 }}</td>
+                                <td>₹{{ "{:,.2f}".format(driver.avg_revenue or 0) }}</td>
+                                <td>
+                                    {% set performance = ((driver.total_revenue or 0) / (report_data.driver_stats[0].total_revenue or 1) * 100) if report_data.driver_stats[0].total_revenue else 0 %}
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: {{ performance }}%">{{ "{:.1f}".format(performance) }}%</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                
+                <!-- Vehicle Utilization Report -->
+                {% if report_data.report_type == 'vehicle_utilization' and report_data.vehicle_stats %}
+                <h6>Vehicle Performance</h6>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Registration</th>
+                                <th>Model</th>
+                                <th>Total Revenue</th>
+                                <th>Duties</th>
+                                <th>Avg Revenue</th>
+                                <th>Utilization</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vehicle in report_data.vehicle_stats %}
+                            <tr>
+                                <td><strong>{{ vehicle.reg_no }}</strong></td>
+                                <td>{{ vehicle.model }}</td>
+                                <td>₹{{ "{:,.2f}".format(vehicle.total_revenue or 0) }}</td>
+                                <td>{{ vehicle.total_duties or 0 }}</td>
+                                <td>₹{{ "{:,.2f}".format(vehicle.avg_revenue or 0) }}</td>
+                                <td>
+                                    {% set max_duties = report_data.vehicle_stats[0].total_duties or 1 %}
+                                    {% set utilization = ((vehicle.total_duties or 0) / max_duties * 100) if max_duties > 0 else 0 %}
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" style="width: {{ utilization }}%">{{ "{:.1f}".format(utilization) }}%</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                
+                <!-- Financial Report -->
+                {% if report_data.report_type == 'financial_report' and report_data.financial_summary %}
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h4>₹{{ "{:,.2f}".format(report_data.financial_summary.gross_revenue or 0) }}</h4>
+                                <p class="mb-0">Gross Revenue</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body text-center">
+                                <h4>₹{{ "{:,.2f}".format(report_data.financial_summary.driver_payments or 0) }}</h4>
+                                <p class="mb-0">Driver Payments</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h4>₹{{ "{:,.2f}".format(report_data.financial_summary.operational_expenses or 0) }}</h4>
+                                <p class="mb-0">Expenses</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h4>₹{{ "{:,.2f}".format(report_data.net_profit or 0) }}</h4>
+                                <p class="mb-0">Net Profit</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if report_data.payment_breakdown %}
+                <h6>Payment Method Analysis</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>Cash vs Digital Payments</h6>
+                                <p>Cash: ₹{{ "{:,.2f}".format(report_data.payment_breakdown.cash_total or 0) }}</p>
+                                <p>Digital: ₹{{ "{:,.2f}".format(report_data.payment_breakdown.digital_total or 0) }}</p>
+                                <p>Cash Percentage: {{ "{:.1f}".format(report_data.payment_breakdown.cash_percentage or 0) }}%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endif %}
+                
+                <!-- Penalties Report -->
+                {% if report_data.report_type == 'penalties_report' %}
+                {% if report_data.penalty_summary %}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-danger text-white">
+                            <div class="card-body text-center">
+                                <h4>{{ report_data.penalty_summary.total_penalties or 0 }}</h4>
+                                <p class="mb-0">Total Penalties</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body text-center">
+                                <h4>₹{{ "{:,.2f}".format(report_data.penalty_summary.total_amount or 0) }}</h4>
+                                <p class="mb-0">Total Amount</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h4>₹{{ "{:,.2f}".format(report_data.penalty_summary.avg_penalty or 0) }}</h4>
+                                <p class="mb-0">Average Penalty</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if report_data.penalties %}
+                <h6>Penalty Details</h6>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Driver</th>
+                                <th>Reason</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for penalty in report_data.penalties %}
+                            <tr>
+                                <td>{{ penalty.full_name }}</td>
+                                <td>{{ penalty.reason }}</td>
+                                <td>₹{{ "{:,.2f}".format(penalty.amount) }}</td>
+                                <td>{{ penalty.created_at.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Default Dashboard for empty state -->
+{% if not report_data %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="stats-card card text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-money-bill-wave fa-2x mb-2"></i>
+                <h4>₹{{ "{:,.2f}".format((monthly_revenue.total_revenue or 0) if monthly_revenue else 0) }}</h4>
+                <p class="mb-0">This Month Revenue</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card card text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-wallet fa-2x mb-2"></i>
+                <h4>₹{{ "{:,.2f}".format((monthly_revenue.total_pay or 0) if monthly_revenue else 0) }}</h4>
+                <p class="mb-0">Driver Payments</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card card text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-tasks fa-2x mb-2"></i>
+                <h4>{{ (monthly_revenue.total_duties or 0) if monthly_revenue else 0 }}</h4>
+                <p class="mb-0">Completed Duties</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Daily Revenue Trend</h6>
+            </div>
+            <div class="card-body">
+                {% if daily_revenues %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Revenue</th>
+                                <th>Pay</th>
+                                <th>Duties</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for daily in daily_revenues[-7:] %}
+                            <tr>
+                                <td>{{ daily.date.strftime('%m-%d') }}</td>
+                                <td>₹{{ "{:,.0f}".format(daily.revenue or 0) }}</td>
+                                <td>₹{{ "{:,.0f}".format(daily.pay or 0) }}</td>
+                                <td>{{ daily.duties }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No revenue data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Top Drivers</h6>
+            </div>
+            <div class="card-body">
+                {% if top_drivers %}
+                {% for driver in top_drivers[:5] %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <strong>{{ driver.full_name }}</strong>
+                        <br><small class="text-muted">{{ driver.total_duties }} duties</small>
+                    </div>
+                    <div class="text-end">
+                        <strong>₹{{ "{:,.0f}".format(driver.total_revenue or 0) }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function resetForm() {
+    document.querySelector('form').reset();
+    // Set default dates
+    const today = new Date();
+    const thirtyDaysAgo = new Date(today);
+    thirtyDaysAgo.setDate(today.getDate() - 30);
+    
+    document.querySelector('[name="date_from"]').value = thirtyDaysAgo.toISOString().split('T')[0];
+    document.querySelector('[name="date_to"]').value = today.toISOString().split('T')[0];
+}
+
+// Set default dates on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const dateFromInput = document.querySelector('[name="date_from"]');
+    const dateToInput = document.querySelector('[name="date_to"]');
+    
+    if (!dateFromInput.value || !dateToInput.value) {
+        const today = new Date();
+        const thirtyDaysAgo = new Date(today);
+        thirtyDaysAgo.setDate(today.getDate() - 30);
+        
+        if (!dateFromInput.value) {
+            dateFromInput.value = thirtyDaysAgo.toISOString().split('T')[0];
+        }
+        if (!dateToInput.value) {
+            dateToInput.value = today.toISOString().split('T')[0];
+        }
+    }
+});
+</script>
+{% endblock %}

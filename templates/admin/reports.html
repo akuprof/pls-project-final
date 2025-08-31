@@ -5,25 +5,135 @@
 {% block content %}
 <div class="row">
     <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>
-                <i class="fas fa-chart-bar me-2"></i>Reports & Analytics
-            </h2>
-            <button class="btn btn-primary" disabled>
-                <i class="fas fa-download me-2"></i>Export Reports
-            </button>
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Advanced Reports & Analytics
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="row g-3">
+                    {{ form.hidden_tag() if form else '' }}
+                    
+                    <div class="col-md-6">
+                        {% if form %}
+                        {{ form.report_type.label(class="form-label") }}
+                        {{ form.report_type(class="form-select") }}
+                        {% else %}
+                        <label class="form-label">Report Type</label>
+                        <select class="form-select" name="report_type">
+                            <option value="revenue_summary">Revenue Summary</option>
+                            <option value="driver_performance">Driver Performance</option>
+                            <option value="vehicle_utilization">Vehicle Utilization</option>
+                            <option value="financial_report">Financial Report</option>
+                            <option value="penalties_report">Penalties Report</option>
+                        </select>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-3">
+                        {% if form %}
+                        {{ form.date_from.label(class="form-label") }}
+                        {{ form.date_from(class="form-control") }}
+                        {% else %}
+                        <label class="form-label">From Date</label>
+                        <input type="date" class="form-control" name="date_from" required>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-3">
+                        {% if form %}
+                        {{ form.date_to.label(class="form-label") }}
+                        {{ form.date_to(class="form-control") }}
+                        {% else %}
+                        <label class="form-label">To Date</label>
+                        <input type="date" class="form-control" name="date_to" required>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {% if form %}
+                        {{ form.driver_id.label(class="form-label") }}
+                        {{ form.driver_id(class="form-select") }}
+                        {% else %}
+                        <label class="form-label">Driver (Optional)</label>
+                        <select class="form-select" name="driver_id">
+                            <option value="">All Drivers</option>
+                        </select>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {% if form %}
+                        {{ form.vehicle_id.label(class="form-label") }}
+                        {{ form.vehicle_id(class="form-select") }}
+                        {% else %}
+                        <label class="form-label">Vehicle (Optional)</label>
+                        <select class="form-select" name="vehicle_id">
+                            <option value="">All Vehicles</option>
+                        </select>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {% if form %}
+                        {{ form.export_format.label(class="form-label") }}
+                        {{ form.export_format(class="form-select") }}
+                        {% else %}
+                        <label class="form-label">Export Format</label>
+                        <select class="form-select" name="export_format">
+                            <option value="view">View Online</option>
+                            <option value="pdf">Download PDF</option>
+                        </select>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search me-2"></i>Generate Report
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary ms-2" onclick="resetForm()">
+                            <i class="fas fa-undo me-2"></i>Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Monthly Summary -->
+{% if report_data %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    {{ report_data.report_type.replace('_', ' ').title() }} Report
+                </h5>
+                <span class="badge bg-info">{{ report_data.date_range }}</span>
+            </div>
+            <div class="card-body">
+                <!-- Custom report content would go here -->
+                <div class="alert alert-info">
+                    <h6>Report Generated Successfully!</h6>
+                    <p class="mb-0">Your {{ report_data.report_type.replace('_', ' ').title() }} report is ready. Use the PDF export option to download a detailed report.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Default Dashboard for empty state -->
+{% if not report_data %}
 <div class="row g-4 mb-4">
     <div class="col-md-3">
         <div class="card text-center">
             <div class="card-body">
                 <i class="fas fa-money-bill-wave fa-2x text-success mb-2"></i>
                 <h6>Total Revenue</h6>
-                <h4 class="text-success">₹{{ "%.2f"|format(monthly_revenue.total_revenue or 0) }}</h4>
+                <h4 class="text-success">₹{{ "%.2f"|format(monthly_revenue.total_revenue or 0) if monthly_revenue else 0 }}</h4>
                 <small class="text-muted">This Month</small>
             </div>
         </div>
@@ -33,7 +143,7 @@
             <div class="card-body">
                 <i class="fas fa-hand-holding-usd fa-2x text-primary mb-2"></i>
                 <h6>Driver Payments</h6>
-                <h4 class="text-primary">₹{{ "%.2f"|format(monthly_revenue.total_pay or 0) }}</h4>
+                <h4 class="text-primary">₹{{ "%.2f"|format(monthly_revenue.total_pay or 0) if monthly_revenue else 0 }}</h4>
                 <small class="text-muted">This Month</small>
             </div>
         </div>
@@ -43,7 +153,7 @@
             <div class="card-body">
                 <i class="fas fa-clock fa-2x text-info mb-2"></i>
                 <h6>Total Duties</h6>
-                <h4 class="text-info">{{ monthly_revenue.total_duties or 0 }}</h4>
+                <h4 class="text-info">{{ monthly_revenue.total_duties or 0 if monthly_revenue else 0 }}</h4>
                 <small class="text-muted">This Month</small>
             </div>
         </div>
@@ -54,7 +164,7 @@
                 <i class="fas fa-percentage fa-2x text-warning mb-2"></i>
                 <h6>Company Share</h6>
                 <h4 class="text-warning">
-                    ₹{{ "%.2f"|format((monthly_revenue.total_revenue or 0) - (monthly_revenue.total_pay or 0)) }}
+                    ₹{{ "%.2f"|format((monthly_revenue.total_revenue or 0) - (monthly_revenue.total_pay or 0)) if monthly_revenue else 0 }}
                 </h4>
                 <small class="text-muted">This Month</small>
             </div>
@@ -202,6 +312,46 @@
         </div>
     </div>
 </div>
+{% endif %}
+
+<script>
+function resetForm() {
+    document.querySelector('form').reset();
+    // Set default dates
+    const today = new Date();
+    const thirtyDaysAgo = new Date(today);
+    thirtyDaysAgo.setDate(today.getDate() - 30);
+    
+    const dateFromInput = document.querySelector('[name="date_from"]');
+    const dateToInput = document.querySelector('[name="date_to"]');
+    
+    if (dateFromInput) {
+        dateFromInput.value = thirtyDaysAgo.toISOString().split('T')[0];
+    }
+    if (dateToInput) {
+        dateToInput.value = today.toISOString().split('T')[0];
+    }
+}
+
+// Set default dates on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const dateFromInput = document.querySelector('[name="date_from"]');
+    const dateToInput = document.querySelector('[name="date_to"]');
+    
+    if (dateFromInput && dateToInput && (!dateFromInput.value || !dateToInput.value)) {
+        const today = new Date();
+        const thirtyDaysAgo = new Date(today);
+        thirtyDaysAgo.setDate(today.getDate() - 30);
+        
+        if (!dateFromInput.value) {
+            dateFromInput.value = thirtyDaysAgo.toISOString().split('T')[0];
+        }
+        if (!dateToInput.value) {
+            dateToInput.value = today.toISOString().split('T')[0];
+        }
+    }
+});
+</script>
 {% endblock %}
 
 {% block scripts %}

@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}End Duty - Driver Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-stop me-2"></i>End Duty
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Current Duty Info -->
+                <div class="alert alert-info mb-4">
+                    <h6><i class="fas fa-info-circle me-2"></i>Current Duty Information:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Vehicle:</strong> {{ ongoing_duty.vehicle.reg_no }} ({{ ongoing_duty.vehicle.model }})</p>
+                            <p class="mb-1"><strong>Start Time:</strong> {{ ongoing_duty.start_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Duration:</strong> 
+                                {{ ((moment.utcnow() - ongoing_duty.start_time).total_seconds() / 3600)|round(1) }} hours
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Fuel and Odometer Section -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Vehicle Status</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.fuel_level.label(class="form-label") }}
+                                    <span class="text-danger">*</span>
+                                    {{ form.fuel_level(class="form-select" + (" is-invalid" if form.fuel_level.errors else "")) }}
+                                    {% if form.fuel_level.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.fuel_level.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.fuel_photo.label(class="form-label") }}
+                                    {{ form.fuel_photo(class="form-control" + (" is-invalid" if form.fuel_photo.errors else "")) }}
+                                    {% if form.fuel_photo.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.fuel_photo.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.odometer.label(class="form-label") }}
+                                    <span class="text-danger">*</span>
+                                    {{ form.odometer(class="form-control" + (" is-invalid" if form.odometer.errors else ""), placeholder="Final odometer reading") }}
+                                    {% if form.odometer.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.odometer.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.odometer_photo.label(class="form-label") }}
+                                    <span class="text-danger">*</span>
+                                    {{ form.odometer_photo(class="form-control" + (" is-invalid" if form.odometer_photo.errors else "")) }}
+                                    {% if form.odometer_photo.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.odometer_photo.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Revenue Section -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Revenue Collection</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.revenue_cash.label(class="form-label") }}
+                                    <span class="text-danger">*</span>
+                                    <div class="input-group">
+                                        <span class="input-group-text">₹</span>
+                                        {{ form.revenue_cash(class="form-control" + (" is-invalid" if form.revenue_cash.errors else ""), placeholder="0.00", step="0.01") }}
+                                    </div>
+                                    {% if form.revenue_cash.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.revenue_cash.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.revenue_qr.label(class="form-label") }}
+                                    <span class="text-danger">*</span>
+                                    <div class="input-group">
+                                        <span class="input-group-text">₹</span>
+                                        {{ form.revenue_qr(class="form-control" + (" is-invalid" if form.revenue_qr.errors else ""), placeholder="0.00", step="0.01") }}
+                                    </div>
+                                    {% if form.revenue_qr.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.revenue_qr.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Live calculation display -->
+                        <div class="alert alert-light">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Total Revenue:</strong> ₹<span id="total-revenue">0.00</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Estimated Pay:</strong> ₹<span id="estimated-pay">0.00</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted">Based on company formula</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Expenses Section -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Expenses</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.expenses.label(class="form-label") }}
+                                    <span class="text-danger">*</span>
+                                    <div class="input-group">
+                                        <span class="input-group-text">₹</span>
+                                        {{ form.expenses(class="form-control" + (" is-invalid" if form.expenses.errors else ""), placeholder="0.00", step="0.01") }}
+                                    </div>
+                                    {% if form.expenses.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.expenses.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Parking, tolls, maintenance, etc.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.expense_photo.label(class="form-label") }}
+                                    {{ form.expense_photo(class="form-control" + (" is-invalid" if form.expense_photo.errors else "")) }}
+                                    {% if form.expense_photo.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.expense_photo.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Optional: Receipts/proof of expenses</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vehicle Condition -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Vehicle Condition</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.car_condition.label(class="form-label") }}
+                                    <span class="text-danger">*</span>
+                                    {{ form.car_condition(class="form-select" + (" is-invalid" if form.car_condition.errors else "")) }}
+                                    {% if form.car_condition.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.car_condition.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        {{ form.damage_report(class="form-check-input") }}
+                                        {{ form.damage_report.label(class="form-check-label") }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3" id="damage-photo-section" style="display: none;">
+                            {{ form.damage_photo.label(class="form-label") }}
+                            {{ form.damage_photo(class="form-control" + (" is-invalid" if form.damage_photo.errors else "")) }}
+                            {% if form.damage_photo.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.damage_photo.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Please upload photo evidence of any damage</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Remarks -->
+                    <div class="mb-4">
+                        {{ form.remarks.label(class="form-label") }}
+                        {{ form.remarks(class="form-control" + (" is-invalid" if form.remarks.errors else ""), rows="3", placeholder="Any additional notes, incidents, or observations during the duty") }}
+                        {% if form.remarks.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.remarks.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-stop me-2"></i>End Duty
+                        </button>
+                        <a href="{{ url_for('driver.dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Show/hide damage photo upload based on checkbox
+    document.getElementById('damage_report').addEventListener('change', function() {
+        const damagePhotoSection = document.getElementById('damage-photo-section');
+        if (this.checked) {
+            damagePhotoSection.style.display = 'block';
+        } else {
+            damagePhotoSection.style.display = 'none';
+        }
+    });
+    
+    // Calculate total revenue and estimated pay
+    function calculatePay() {
+        const cashRevenue = parseFloat(document.getElementById('revenue_cash').value) || 0;
+        const qrRevenue = parseFloat(document.getElementById('revenue_qr').value) || 0;
+        const totalRevenue = cashRevenue + qrRevenue;
+        
+        // Company formula: 30% if <= 2250, otherwise 30% of 2250 + 70% of surplus
+        let estimatedPay = 0;
+        if (totalRevenue <= 2250) {
+            estimatedPay = totalRevenue * 0.30;
+        } else {
+            const basePay = 2250 * 0.30;
+            const surplus = totalRevenue - 2250;
+            const surplusPay = surplus * 0.70;
+            estimatedPay = basePay + surplusPay;
+        }
+        
+        document.getElementById('total-revenue').textContent = totalRevenue.toFixed(2);
+        document.getElementById('estimated-pay').textContent = estimatedPay.toFixed(2);
+    }
+    
+    // Add event listeners to revenue inputs
+    document.getElementById('revenue_cash').addEventListener('input', calculatePay);
+    document.getElementById('revenue_qr').addEventListener('input', calculatePay);
+    
+    // Initial calculation
+    calculatePay();
+</script>
+{% endblock %}

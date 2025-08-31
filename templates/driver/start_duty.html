@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Start Duty - Driver Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-play me-2"></i>Start Duty
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Please fill in all required information before starting your duty.
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Auto-filled Information -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Duty Information</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="form-label">Date</label>
+                                <input type="text" class="form-control" value="{{ moment.utcnow().strftime('%Y-%m-%d') }}" readonly>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Time</label>
+                                <input type="text" class="form-control" value="{{ moment.utcnow().strftime('%H:%M') }}" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vehicle Information -->
+                    {% if available_vehicles %}
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Vehicle Assignment</h6>
+                        <div class="alert alert-success">
+                            <i class="fas fa-car me-2"></i>
+                            Vehicle will be assigned: <strong>{{ available_vehicles[0].reg_no }}</strong> ({{ available_vehicles[0].model }})
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Fuel Level -->
+                    <div class="mb-3">
+                        {{ form.fuel_level.label(class="form-label") }}
+                        <span class="text-danger">*</span>
+                        {{ form.fuel_level(class="form-select" + (" is-invalid" if form.fuel_level.errors else "")) }}
+                        {% if form.fuel_level.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.fuel_level.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Fuel Photo -->
+                    <div class="mb-3">
+                        {{ form.fuel_photo.label(class="form-label") }}
+                        {{ form.fuel_photo(class="form-control" + (" is-invalid" if form.fuel_photo.errors else "")) }}
+                        {% if form.fuel_photo.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.fuel_photo.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Optional: Take a photo of the fuel gauge</div>
+                    </div>
+                    
+                    <!-- Odometer Reading -->
+                    <div class="mb-3">
+                        {{ form.odometer.label(class="form-label") }}
+                        <span class="text-danger">*</span>
+                        {{ form.odometer(class="form-control" + (" is-invalid" if form.odometer.errors else ""), placeholder="Enter current odometer reading") }}
+                        {% if form.odometer.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.odometer.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Odometer Photo -->
+                    <div class="mb-3">
+                        {{ form.odometer_photo.label(class="form-label") }}
+                        <span class="text-danger">*</span>
+                        {{ form.odometer_photo(class="form-control" + (" is-invalid" if form.odometer_photo.errors else "")) }}
+                        {% if form.odometer_photo.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.odometer_photo.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Required: Take a clear photo of the odometer</div>
+                    </div>
+                    
+                    <!-- Vehicle Photo -->
+                    <div class="mb-3">
+                        {{ form.vehicle_photo.label(class="form-label") }}
+                        {{ form.vehicle_photo(class="form-control" + (" is-invalid" if form.vehicle_photo.errors else "")) }}
+                        {% if form.vehicle_photo.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.vehicle_photo.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Optional: Take a photo of the vehicle</div>
+                    </div>
+                    
+                    <!-- Remarks -->
+                    <div class="mb-4">
+                        {{ form.remarks.label(class="form-label") }}
+                        {{ form.remarks(class="form-control" + (" is-invalid" if form.remarks.errors else ""), rows="3", placeholder="Any additional notes or observations") }}
+                        {% if form.remarks.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.remarks.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-play me-2"></i>Start Duty
+                        </button>
+                        <a href="{{ url_for('driver.dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

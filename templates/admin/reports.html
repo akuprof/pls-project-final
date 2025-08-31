@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-chart-bar me-2"></i>Reports & Analytics
+            </h2>
+            <button class="btn btn-primary" disabled>
+                <i class="fas fa-download me-2"></i>Export Reports
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Summary -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-money-bill-wave fa-2x text-success mb-2"></i>
+                <h6>Total Revenue</h6>
+                <h4 class="text-success">₹{{ "%.2f"|format(monthly_revenue.total_revenue or 0) }}</h4>
+                <small class="text-muted">This Month</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-hand-holding-usd fa-2x text-primary mb-2"></i>
+                <h6>Driver Payments</h6>
+                <h4 class="text-primary">₹{{ "%.2f"|format(monthly_revenue.total_pay or 0) }}</h4>
+                <small class="text-muted">This Month</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                <h6>Total Duties</h6>
+                <h4 class="text-info">{{ monthly_revenue.total_duties or 0 }}</h4>
+                <small class="text-muted">This Month</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-percentage fa-2x text-warning mb-2"></i>
+                <h6>Company Share</h6>
+                <h4 class="text-warning">
+                    ₹{{ "%.2f"|format((monthly_revenue.total_revenue or 0) - (monthly_revenue.total_pay or 0)) }}
+                </h4>
+                <small class="text-muted">This Month</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Revenue Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Daily Revenue Trend - {{ moment.utcnow().strftime('%B %Y') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if daily_revenues %}
+                    <canvas id="revenueChart" height="80"></canvas>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-chart-line fa-3x mb-3"></i>
+                        <p>No revenue data available for this month</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Performing Drivers -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-trophy me-2"></i>Top Performing Drivers - {{ moment.utcnow().strftime('%B %Y') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if top_drivers %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Driver Name</th>
+                                    <th>Total Revenue</th>
+                                    <th>Total Duties</th>
+                                    <th>Avg Revenue/Duty</th>
+                                    <th>Driver Pay</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for driver in top_drivers %}
+                                <tr>
+                                    <td>
+                                        {% if loop.index == 1 %}
+                                            <i class="fas fa-crown text-warning"></i>
+                                        {% elif loop.index == 2 %}
+                                            <i class="fas fa-medal text-secondary"></i>
+                                        {% elif loop.index == 3 %}
+                                            <i class="fas fa-medal text-warning"></i>
+                                        {% else %}
+                                            {{ loop.index }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-bold">{{ driver.full_name }}</td>
+                                    <td class="text-success">₹{{ "%.2f"|format(driver.total_revenue) }}</td>
+                                    <td>{{ driver.total_duties }}</td>
+                                    <td>₹{{ "%.2f"|format(driver.total_revenue / driver.total_duties if driver.total_duties > 0 else 0) }}</td>
+                                    <td class="text-primary">₹{{ "%.2f"|format(driver.total_pay) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-trophy fa-3x mb-3"></i>
+                        <h5>No performance data</h5>
+                        <p>No completed duties found for this month.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Revenue Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-table me-2"></i>Daily Revenue Breakdown - {{ moment.utcnow().strftime('%B %Y') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if daily_revenues %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Total Revenue</th>
+                                    <th>Driver Payments</th>
+                                    <th>Company Share</th>
+                                    <th>Total Duties</th>
+                                    <th>Avg Revenue/Duty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for day in daily_revenues %}
+                                <tr>
+                                    <td>{{ day.date.strftime('%Y-%m-%d') }}</td>
+                                    <td class="text-success fw-bold">₹{{ "%.2f"|format(day.revenue) }}</td>
+                                    <td class="text-primary">₹{{ "%.2f"|format(day.pay) }}</td>
+                                    <td class="text-warning">₹{{ "%.2f"|format(day.revenue - day.pay) }}</td>
+                                    <td>{{ day.duties }}</td>
+                                    <td>₹{{ "%.2f"|format(day.revenue / day.duties if day.duties > 0 else 0) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-dark">
+                                    <th>Total</th>
+                                    <th class="text-success">₹{{ "%.2f"|format(daily_revenues|sum(attribute='revenue')) }}</th>
+                                    <th class="text-primary">₹{{ "%.2f"|format(daily_revenues|sum(attribute='pay')) }}</th>
+                                    <th class="text-warning">₹{{ "%.2f"|format(daily_revenues|sum(attribute='revenue') - daily_revenues|sum(attribute='pay')) }}</th>
+                                    <th>{{ daily_revenues|sum(attribute='duties') }}</th>
+                                    <th>-</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-table fa-3x mb-3"></i>
+                        <h5>No daily data</h5>
+                        <p>No revenue data available for this month.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if daily_revenues %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Prepare chart data
+    const dates = {{ daily_revenues | map(attribute='date') | map('string') | list | tojson }};
+    const revenues = {{ daily_revenues | map(attribute='revenue') | list | tojson }};
+    const payments = {{ daily_revenues | map(attribute='pay') | list | tojson }};
+    
+    // Create chart
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [
+                {
+                    label: 'Total Revenue (₹)',
+                    data: revenues,
+                    borderColor: 'rgb(25, 135, 84)',
+                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                },
+                {
+                    label: 'Driver Payments (₹)',
+                    data: payments,
+                    borderColor: 'rgb(13, 110, 253)',
+                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                    fill: false,
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

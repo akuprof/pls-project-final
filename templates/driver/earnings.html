@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Earnings - Driver Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-money-bill-wave me-2"></i>Earnings & Salary
+        </h2>
+    </div>
+</div>
+
+<!-- Monthly Summary -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar-month fa-3x text-primary mb-3"></i>
+                <h5>Current Month Earnings</h5>
+                <h2 class="text-primary">₹{{ "%.2f"|format(monthly_earnings) }}</h2>
+                <small class="text-muted">{{ moment.utcnow().strftime('%B %Y') }}</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                <h5>Average Daily Earnings</h5>
+                <h2 class="text-success">
+                    ₹{{ "%.2f"|format(monthly_earnings / (moment.utcnow().day if moment.utcnow().day > 0 else 1)) }}
+                </h2>
+                <small class="text-muted">Based on {{ moment.utcnow().day }} days</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Earnings Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Daily Earnings - {{ moment.utcnow().strftime('%B %Y') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if daily_earnings %}
+                    <canvas id="earningsChart" height="100"></canvas>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-chart-bar fa-3x mb-3"></i>
+                        <p>No earnings data available for this month</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Daily Earnings Table -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Recent Daily Earnings
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if daily_earnings %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Earnings</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for earning in daily_earnings[-10:] %}
+                                <tr>
+                                    <td>{{ earning.date.strftime('%Y-%m-%d') }}</td>
+                                    <td class="text-success fw-bold">₹{{ "%.2f"|format(earning.earnings) }}</td>
+                                    <td><span class="badge bg-success">Completed</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <p>No earnings data found</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Salary Statements -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-invoice-dollar me-2"></i>Monthly Salary Statements
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if salary_statements %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Total Earnings</th>
+                                    <th>Deductions</th>
+                                    <th>Net Salary</th>
+                                    <th>Generated On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for statement in salary_statements %}
+                                <tr>
+                                    <td>{{ statement.month_year }}</td>
+                                    <td class="text-success">₹{{ "%.2f"|format(statement.total_earnings) }}</td>
+                                    <td class="text-danger">₹{{ "%.2f"|format(statement.penalties_deductions) }}</td>
+                                    <td class="text-primary fw-bold">₹{{ "%.2f"|format(statement.net_salary) }}</td>
+                                    <td>{{ statement.generated_at.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" disabled>
+                                            <i class="fas fa-download me-1"></i>Download
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-file-invoice fa-3x mb-3"></i>
+                        <p>No salary statements available yet</p>
+                        <small>Statements are generated monthly by admin</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Formula Info -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-calculator me-2"></i>Payment Formula
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6>How your daily pay is calculated:</h6>
+                    <ul class="mb-0">
+                        <li><strong>Revenue ≤ ₹2,250:</strong> You get 30% of total revenue</li>
+                        <li><strong>Revenue > ₹2,250:</strong> You get 30% of ₹2,250 + 70% of surplus amount</li>
+                    </ul>
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6>Example 1: Revenue = ₹2,000</h6>
+                        <p class="mb-0">Daily Pay = ₹2,000 × 30% = <strong>₹600</strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Example 2: Revenue = ₹3,000</h6>
+                        <p class="mb-0">Daily Pay = (₹2,250 × 30%) + (₹750 × 70%) = ₹675 + ₹525 = <strong>₹1,200</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if daily_earnings %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Prepare chart data
+    const dates = {{ daily_earnings | map(attribute='date') | map('string') | list | tojson }};
+    const earnings = {{ daily_earnings | map(attribute='earnings') | list | tojson }};
+    
+    // Create chart
+    const ctx = document.getElementById('earningsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Daily Earnings (₹)',
+                data: earnings,
+                borderColor: 'rgb(25, 135, 84)',
+                backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-car text-primary me-3"></i>
+                Driver Management System
+            </h1>
+            <p class="lead text-muted">
+                Efficient fleet management solution for drivers and administrators
+            </p>
+        </div>
+
+        {% if not current_user.is_authenticated %}
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-user-plus fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">New Driver?</h5>
+                            <p class="card-text">Join our fleet and start earning. Register your profile and get approved by our admin team.</p>
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-success">
+                                <i class="fas fa-user-plus me-2"></i>Register Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-sign-in-alt fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Existing User?</h5>
+                            <p class="card-text">Access your dashboard to manage duties, view earnings, and track your performance.</p>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-info-circle me-2"></i>Features
+                            </h5>
+                            <div class="row g-3 mt-3">
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-mobile-alt fa-2x text-info mb-2"></i>
+                                        <h6>Mobile First</h6>
+                                        <small class="text-muted">Optimized for mobile devices</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                        <h6>Duty Tracking</h6>
+                                        <small class="text-muted">Start and end duty logging</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-money-bill-wave fa-2x text-success mb-2"></i>
+                                        <h6>Earnings</h6>
+                                        <small class="text-muted">Track daily and monthly earnings</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

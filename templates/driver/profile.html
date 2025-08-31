@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Driver Profile - Driver Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-user me-2"></i>Driver Profile
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if driver and driver.status %}
+                    <div class="alert alert-info mb-4">
+                        <h6><i class="fas fa-info-circle me-2"></i>Profile Status:</h6>
+                        {% if driver.status == 'pending' %}
+                            <span class="badge bg-warning">Pending Approval</span>
+                            <p class="mb-0 mt-2">Your profile is under review by our admin team.</p>
+                        {% elif driver.status == 'active' %}
+                            <span class="badge bg-success">Approved</span>
+                            <p class="mb-0 mt-2">Your profile is approved and active.</p>
+                        {% elif driver.status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                            <p class="mb-0 mt-2">Your profile was rejected. Please update and resubmit.</p>
+                        {% elif driver.status == 'terminated' %}
+                            <span class="badge bg-dark">Terminated</span>
+                            <p class="mb-0 mt-2">Your account has been terminated.</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Basic Info (Read-only) -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Basic Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" value="{{ current_user.full_name }}" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="text" class="form-control" value="{{ current_user.phone }}" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Address -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Address Information</h5>
+                        <div class="mb-3">
+                            {{ form.address.label(class="form-label") }}
+                            {{ form.address(class="form-control" + (" is-invalid" if form.address.errors else ""), rows="3", placeholder="Enter your complete address") }}
+                            {% if form.address.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.address.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Document Uploads -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Document Uploads</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.aadhar.label(class="form-label") }}
+                                    {{ form.aadhar(class="form-control" + (" is-invalid" if form.aadhar.errors else "")) }}
+                                    {% if form.aadhar.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.aadhar.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if driver and driver.aadhar_url %}
+                                        <div class="form-text text-success">
+                                            <i class="fas fa-check me-1"></i>Uploaded
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.license.label(class="form-label") }}
+                                    {{ form.license(class="form-control" + (" is-invalid" if form.license.errors else "")) }}
+                                    {% if form.license.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.license.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if driver and driver.license_url %}
+                                        <div class="form-text text-success">
+                                            <i class="fas fa-check me-1"></i>Uploaded
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.selfie.label(class="form-label") }}
+                                    {{ form.selfie(class="form-control" + (" is-invalid" if form.selfie.errors else "")) }}
+                                    {% if form.selfie.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.selfie.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if driver and driver.selfie_url %}
+                                        <div class="form-text text-success">
+                                            <i class="fas fa-check me-1"></i>Uploaded
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <small>
+                                <i class="fas fa-info-circle me-1"></i>
+                                Supported formats: JPG, JPEG, PNG, PDF. Maximum file size: 16MB
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <!-- Bank Details -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Bank Information</h5>
+                        <div class="mb-3">
+                            {{ form.bank_details.label(class="form-label") }}
+                            {{ form.bank_details(class="form-control" + (" is-invalid" if form.bank_details.errors else ""), rows="3", placeholder="Enter bank account details (Account Number, IFSC Code, Branch Name)") }}
+                            {% if form.bank_details.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.bank_details.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

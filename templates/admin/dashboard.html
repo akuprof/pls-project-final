@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Driver Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+        </h2>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h5>Total Drivers</h5>
+                <h3 class="text-primary">{{ total_drivers }}</h3>
+                <small class="text-success">{{ active_drivers }} Active</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-user-clock fa-2x text-warning mb-2"></i>
+                <h5>Pending Approval</h5>
+                <h3 class="text-warning">{{ pending_drivers }}</h3>
+                <small class="text-muted">Awaiting review</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-car fa-2x text-info mb-2"></i>
+                <h5>Total Vehicles</h5>
+                <h3 class="text-info">{{ total_vehicles }}</h3>
+                <small class="text-success">{{ available_vehicles }} Available</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-clock fa-2x text-success mb-2"></i>
+                <h5>Ongoing Duties</h5>
+                <h3 class="text-success">{{ ongoing_duties }}</h3>
+                <small class="text-muted">Currently active</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Revenue -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-money-bill-wave fa-3x text-success mb-3"></i>
+                <h4>Today's Total Revenue</h4>
+                <h2 class="text-success">₹{{ "%.2f"|format(today_revenue) }}</h2>
+                <small class="text-muted">{{ moment.utcnow().strftime('%B %d, %Y') }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.drivers', status='pending') }}" class="btn btn-warning w-100">
+            <i class="fas fa-user-check me-2"></i>Review Drivers
+            {% if pending_drivers > 0 %}
+                <span class="badge bg-light text-dark ms-2">{{ pending_drivers }}</span>
+            {% endif %}
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.vehicles') }}" class="btn btn-info w-100">
+            <i class="fas fa-car me-2"></i>Manage Vehicles
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.duties', status='ongoing') }}" class="btn btn-success w-100">
+            <i class="fas fa-clock me-2"></i>View Active Duties
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.reports') }}" class="btn btn-primary w-100">
+            <i class="fas fa-chart-bar me-2"></i>View Reports
+        </a>
+    </div>
+</div>
+
+<!-- Recent Activities -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Duty Activities
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_duties %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Driver</th>
+                                    <th>Vehicle</th>
+                                    <th>Start Time</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for duty, driver, user, vehicle in recent_duties %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-circle fa-lg me-2 text-muted"></i>
+                                            <div>
+                                                <div class="fw-bold">{{ user.full_name }}</div>
+                                                <small class="text-muted">{{ user.phone }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <div class="fw-bold">{{ vehicle.reg_no }}</div>
+                                            <small class="text-muted">{{ vehicle.model }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {{ duty.start_time.strftime('%m-%d %H:%M') if duty.start_time else 'N/A' }}
+                                    </td>
+                                    <td>
+                                        {% if duty.end_time and duty.start_time %}
+                                            {{ ((duty.end_time - duty.start_time).total_seconds() / 3600)|round(1) }}h
+                                        {% elif duty.status == 'ongoing' %}
+                                            <span class="text-success">Ongoing</span>
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if duty.status == 'ongoing' %}
+                                            <span class="badge bg-success">Ongoing</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Completed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin.duty_detail', duty_id=duty.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('admin.duties') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-2"></i>View All Duties
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <p>No recent activities found</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

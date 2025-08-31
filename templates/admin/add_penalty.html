@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Add Penalty - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Add Penalty
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Driver Information -->
+                <div class="alert alert-info mb-4">
+                    <h6><i class="fas fa-user me-2"></i>Driver Information:</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-user-circle fa-2x me-3 text-muted"></i>
+                        <div>
+                            <div class="fw-bold">{{ driver.User.full_name }}</div>
+                            <small class="text-muted">{{ driver.User.phone }}</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.reason.label(class="form-label") }}
+                        <span class="text-danger">*</span>
+                        {{ form.reason(class="form-control" + (" is-invalid" if form.reason.errors else ""), placeholder="e.g., Traffic violation, Vehicle damage, Late reporting") }}
+                        {% if form.reason.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.reason.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Provide a clear description of the penalty reason</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.amount.label(class="form-label") }}
+                        <span class="text-danger">*</span>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            {{ form.amount(class="form-control" + (" is-invalid" if form.amount.errors else ""), placeholder="0.00", step="0.01") }}
+                        </div>
+                        {% if form.amount.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.amount.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Enter the penalty amount to be deducted from salary</div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-info-circle me-2"></i>Important Note:</h6>
+                        <ul class="mb-0">
+                            <li>This penalty will be deducted from the driver's next salary statement</li>
+                            <li>The driver will be notified about this penalty</li>
+                            <li>Ensure the reason is clearly documented for transparency</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Add Penalty
+                        </button>
+                        <a href="{{ url_for('admin.penalties') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Duty Details - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-info-circle me-2"></i>Duty Details
+            </h2>
+            <a href="{{ url_for('admin.duties') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Duties
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Duty Overview -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Duty Overview
+                    {% if duty.Duty.status == 'ongoing' %}
+                        <span class="badge bg-success ms-2">Ongoing</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">Completed</span>
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="border-bottom pb-2">Driver Information</h6>
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-user-circle fa-2x me-3 text-muted"></i>
+                            <div>
+                                <div class="fw-bold">{{ duty.User.full_name }}</div>
+                                <small class="text-muted">{{ duty.User.phone }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="border-bottom pb-2">Vehicle Information</h6>
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-car fa-2x me-3 text-info"></i>
+                            <div>
+                                <div class="fw-bold">{{ duty.Vehicle.reg_no }}</div>
+                                <small class="text-muted">{{ duty.Vehicle.model }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Start Time</label>
+                        <div>
+                            {% if duty.Duty.start_time %}
+                                {{ duty.Duty.start_time.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                                <span class="text-muted">Not started</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">End Time</label>
+                        <div>
+                            {% if duty.Duty.end_time %}
+                                {{ duty.Duty.end_time.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                                <span class="text-muted">Ongoing</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Duration</label>
+                        <div>
+                            {% if duty.Duty.end_time and duty.Duty.start_time %}
+                                {{ ((duty.Duty.end_time - duty.Duty.start_time).total_seconds() / 3600)|round(1) }} hours
+                            {% elif duty.Duty.status == 'ongoing' %}
+                                <span class="text-success">Ongoing</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Status</label>
+                        <div>
+                            {% if duty.Duty.status == 'ongoing' %}
+                                <span class="badge bg-success">Ongoing</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Completed</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Duty Logs -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Duty Logs
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if duty_logs %}
+                    {% for log in duty_logs %}
+                        <div class="card mb-3 {% if log.log_type == 'start' %}border-success{% else %}border-danger{% endif %}">
+                            <div class="card-header {% if log.log_type == 'start' %}bg-success{% else %}bg-danger{% endif %} text-white">
+                                <h6 class="mb-0">
+                                    {% if log.log_type == 'start' %}
+                                        <i class="fas fa-play me-2"></i>Duty Start Log
+                                    {% else %}
+                                        <i class="fas fa-stop me-2"></i>Duty End Log
+                                    {% endif %}
+                                    <small class="float-end">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-4">
+                                    <!-- Vehicle Status -->
+                                    <div class="col-md-6">
+                                        <h6 class="border-bottom pb-2">Vehicle Status</h6>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label class="form-label fw-bold">Fuel Level</label>
+                                                <div>{{ log.fuel_level|title if log.fuel_level else 'Not recorded' }}</div>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label fw-bold">Odometer</label>
+                                                <div>{{ log.odometer if log.odometer else 'Not recorded' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Revenue & Financial Info (End Log Only) -->
+                                    {% if log.log_type == 'end' %}
+                                    <div class="col-md-6">
+                                        <h6 class="border-bottom pb-2">Financial Summary</h6>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label class="form-label fw-bold">Cash Revenue</label>
+                                                <div class="text-success">₹{{ "%.2f"|format(log.revenue_cash) if log.revenue_cash else '0.00' }}</div>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label fw-bold">QR Revenue</label>
+                                                <div class="text-success">₹{{ "%.2f"|format(log.revenue_qr) if log.revenue_qr else '0.00' }}</div>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label fw-bold">Total Revenue</label>
+                                                <div class="text-primary fw-bold">₹{{ "%.2f"|format((log.revenue_cash or 0) + (log.revenue_qr or 0)) }}</div>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label fw-bold">Driver Pay</label>
+                                                <div class="text-success fw-bold">₹{{ "%.2f"|format(log.daily_pay) if log.daily_pay else '0.00' }}</div>
+                                            </div>
+                                            <div class="col-12 mt-2">
+                                                <label class="form-label fw-bold">Expenses</label>
+                                                <div class="text-danger">₹{{ "%.2f"|format(log.expenses) if log.expenses else '0.00' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Car Condition (End Log Only) -->
+                                    <div class="col-md-6">
+                                        <h6 class="border-bottom pb-2">Vehicle Condition</h6>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label class="form-label fw-bold">Condition</label>
+                                                <div>
+                                                    {% if log.car_condition == 'clean' %}
+                                                        <span class="badge bg-success">Clean</span>
+                                                    {% elif log.car_condition == 'dirty' %}
+                                                        <span class="badge bg-warning">Dirty</span>
+                                                    {% else %}
+                                                        <span class="text-muted">Not recorded</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label fw-bold">Damage Report</label>
+                                                <div>
+                                                    {% if log.damage_report %}
+                                                        <span class="badge bg-danger">
+                                                            <i class="fas fa-exclamation-triangle me-1"></i>Reported
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-success">
+                                                            <i class="fas fa-check me-1"></i>No Damage
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Remarks -->
+                                    {% if log.remarks %}
+                                    <div class="col-12">
+                                        <h6 class="border-bottom pb-2">Remarks</h6>
+                                        <div class="alert alert-light">
+                                            {{ log.remarks }}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Photos Section -->
+                                    <div class="col-12">
+                                        <h6 class="border-bottom pb-2">Uploaded Photos</h6>
+                                        <div class="row g-2">
+                                            {% if log.fuel_photo %}
+                                                <div class="col-md-3">
+                                                    <div class="card">
+                                                        <div class="card-header p-2">
+                                                            <small class="fw-bold">Fuel Photo</small>
+                                                        </div>
+                                                        <div class="card-body p-2">
+                                                            <i class="fas fa-image fa-2x text-muted"></i>
+                                                            <br><small class="text-muted">{{ log.fuel_photo }}</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            {% if log.odometer_photo %}
+                                                <div class="col-md-3">
+                                                    <div class="card">
+                                                        <div class="card-header p-2">
+                                                            <small class="fw-bold">Odometer Photo</small>
+                                                        </div>
+                                                        <div class="card-body p-2">
+                                                            <i class="fas fa-image fa-2x text-muted"></i>
+                                                            <br><small class="text-muted">{{ log.odometer_photo }}</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            {% if log.vehicle_photo %}
+                                                <div class="col-md-3">
+                                                    <div class="card">
+                                                        <div class="card-header p-2">
+                                                            <small class="fw-bold">Vehicle Photo</small>
+                                                        </div>
+                                                        <div class="card-body p-2">
+                                                            <i class="fas fa-image fa-2x text-muted"></i>
+                                                            <br><small class="text-muted">{{ log.vehicle_photo }}</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            {% if log.expense_photo %}
+                                                <div class="col-md-3">
+                                                    <div class="card">
+                                                        <div class="card-header p-2">
+                                                            <small class="fw-bold">Expense Proof</small>
+                                                        </div>
+                                                        <div class="card-body p-2">
+                                                            <i class="fas fa-image fa-2x text-muted"></i>
+                                                            <br><small class="text-muted">{{ log.expense_photo }}</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            {% if log.damage_photo %}
+                                                <div class="col-md-3">
+                                                    <div class="card">
+                                                        <div class="card-header p-2">
+                                                            <small class="fw-bold">Damage Photo</small>
+                                                        </div>
+                                                        <div class="card-body p-2">
+                                                            <i class="fas fa-image fa-2x text-danger"></i>
+                                                            <br><small class="text-danger">{{ log.damage_photo }}</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        {% if not (log.fuel_photo or log.odometer_photo or log.vehicle_photo or log.expense_photo or log.damage_photo) %}
+                                            <div class="text-muted">No photos uploaded</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-file-alt fa-3x mb-3"></i>
+                        <h5>No duty logs found</h5>
+                        <p>This duty has no recorded logs yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Duty Management - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-clock me-2"></i>Duty Management
+            </h2>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Controls -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Filter by Status</label>
+                        <select name="status" class="form-select">
+                            <option value="all" {{ 'selected' if status_filter == 'all' else '' }}>All Duties</option>
+                            <option value="ongoing" {{ 'selected' if status_filter == 'ongoing' else '' }}>Ongoing</option>
+                            <option value="completed" {{ 'selected' if status_filter == 'completed' else '' }}>Completed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter me-2"></i>Filter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Duties List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Duties List
+                    <span class="badge bg-secondary ms-2">{{ duties.total }} Total</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if duties.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Driver</th>
+                                    <th>Vehicle</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for duty, driver, user, vehicle in duties.items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-circle fa-lg me-2 text-muted"></i>
+                                            <div>
+                                                <div class="fw-bold">{{ user.full_name }}</div>
+                                                <small class="text-muted">{{ user.phone }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <span class="badge bg-dark">{{ vehicle.reg_no }}</span>
+                                            <small class="d-block text-muted">{{ vehicle.model }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if duty.start_time %}
+                                            <div>{{ duty.start_time.strftime('%Y-%m-%d') }}</div>
+                                            <small class="text-muted">{{ duty.start_time.strftime('%H:%M') }}</small>
+                                        {% else %}
+                                            <span class="text-muted">Not started</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if duty.end_time %}
+                                            <div>{{ duty.end_time.strftime('%Y-%m-%d') }}</div>
+                                            <small class="text-muted">{{ duty.end_time.strftime('%H:%M') }}</small>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if duty.end_time and duty.start_time %}
+                                            {% set duration_hours = ((duty.end_time - duty.start_time).total_seconds() / 3600)|round(1) %}
+                                            <span class="badge bg-info">{{ duration_hours }}h</span>
+                                        {% elif duty.status == 'ongoing' %}
+                                            <span class="text-success">
+                                                <i class="fas fa-clock me-1"></i>Ongoing
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if duty.status == 'ongoing' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-play me-1"></i>Ongoing
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-check me-1"></i>Completed
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin.duty_detail', duty_id=duty.id) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>Details
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if duties.pages > 1 %}
+                        <nav aria-label="Duties pagination" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if duties.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.duties', page=duties.prev_num, status=status_filter) }}">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for page_num in duties.iter_pages() %}
+                                    {% if page_num %}
+                                        {% if page_num != duties.page %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="{{ url_for('admin.duties', page=page_num, status=status_filter) }}">
+                                                    {{ page_num }}
+                                                </a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ page_num }}</span>
+                                            </li>
+                                        {% endif %}
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if duties.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.duties', page=duties.next_num, status=status_filter) }}">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-clock fa-3x mb-3"></i>
+                        <h5>No duties found</h5>
+                        <p>{% if status_filter != 'all' %}No {{ status_filter }} duties found.{% else %}No duties have been started yet.{% endif %}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

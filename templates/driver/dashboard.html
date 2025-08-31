@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Driver Dashboard - Driver Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-tachometer-alt me-2"></i>Driver Dashboard
+        </h2>
+        
+        <!-- Profile Status Alert -->
+        {% if driver.status == 'pending' %}
+            <div class="alert alert-warning">
+                <i class="fas fa-clock me-2"></i>
+                Your profile is pending approval. Please wait for admin verification.
+            </div>
+        {% elif driver.status == 'rejected' %}
+            <div class="alert alert-danger">
+                <i class="fas fa-times-circle me-2"></i>
+                Your profile has been rejected. Please contact admin for more information.
+            </div>
+        {% elif driver.status == 'terminated' %}
+            <div class="alert alert-danger">
+                <i class="fas fa-ban me-2"></i>
+                Your account has been terminated. Please contact admin for assistance.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-money-bill-wave fa-2x text-success mb-2"></i>
+                <h6>Today's Earnings</h6>
+                <h4 class="text-success">₹{{ "%.2f"|format(today_earnings) }}</h4>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-6 col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                <h6>Status</h6>
+                {% if ongoing_duty %}
+                    <span class="badge bg-success fs-6">On Duty</span>
+                {% else %}
+                    <span class="badge bg-secondary fs-6">Off Duty</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-6 col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-car fa-2x text-primary mb-2"></i>
+                <h6>Vehicle</h6>
+                {% if ongoing_duty %}
+                    <small class="text-primary">{{ ongoing_duty.vehicle.reg_no }}</small>
+                {% else %}
+                    <small class="text-muted">Not Assigned</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-6 col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar fa-2x text-warning mb-2"></i>
+                <h6>Total Duties</h6>
+                <h5 class="text-warning">{{ recent_duties|length }}</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+{% if driver.status == 'active' %}
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-tasks me-2"></i>Quick Actions
+                </h5>
+                <div class="row g-2">
+                    {% if not ongoing_duty %}
+                        <div class="col-md-6">
+                            <a href="{{ url_for('driver.start_duty') }}" class="btn btn-success w-100">
+                                <i class="fas fa-play me-2"></i>Start Duty
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="col-md-6">
+                            <a href="{{ url_for('driver.end_duty') }}" class="btn btn-danger w-100">
+                                <i class="fas fa-stop me-2"></i>End Duty
+                            </a>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="col-md-6">
+                        <a href="{{ url_for('driver.earnings') }}" class="btn btn-info w-100">
+                            <i class="fas fa-chart-line me-2"></i>View Earnings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Current Duty Info -->
+{% if ongoing_duty %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Current Duty
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Vehicle:</strong> {{ ongoing_duty.vehicle.reg_no }} ({{ ongoing_duty.vehicle.model }})</p>
+                        <p><strong>Start Time:</strong> {{ ongoing_duty.start_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Duration:</strong> 
+                            <span id="duty-duration" data-start="{{ ongoing_duty.start_time.isoformat() }}">
+                                Calculating...
+                            </span>
+                        </p>
+                        <p><strong>Status:</strong> <span class="badge bg-success">Active</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Duties -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Duties
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_duties %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Vehicle</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for duty in recent_duties %}
+                                <tr>
+                                    <td>{{ duty.start_time.strftime('%Y-%m-%d') if duty.start_time else 'N/A' }}</td>
+                                    <td>{{ duty.vehicle.reg_no if duty.vehicle else 'N/A' }}</td>
+                                    <td>
+                                        {% if duty.end_time and duty.start_time %}
+                                            {{ ((duty.end_time - duty.start_time).total_seconds() / 3600)|round(1) }}h
+                                        {% elif duty.status == 'ongoing' %}
+                                            <span class="text-success">Ongoing</span>
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if duty.status == 'ongoing' %}
+                                            <span class="badge bg-success">Ongoing</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Completed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <p>No duties found</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Update duty duration in real-time
+    function updateDutyDuration() {
+        const durationElement = document.getElementById('duty-duration');
+        if (durationElement) {
+            const startTime = new Date(durationElement.dataset.start);
+            const now = new Date();
+            const diff = now - startTime;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            durationElement.textContent = `${hours}h ${minutes}m`;
+        }
+    }
+
+    // Update every minute
+    if (document.getElementById('duty-duration')) {
+        updateDutyDuration();
+        setInterval(updateDutyDuration, 60000);
+    }
+</script>
+{% endblock %}

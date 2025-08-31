@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Duties - PLS TRAVELS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-clock me-2"></i>My Duties
+            </h2>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                {% if duties.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Vehicle</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Earnings</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for duty in duties.items %}
+                                <tr>
+                                    <td>{{ duty.start_time.strftime('%Y-%m-%d') if duty.start_time else 'N/A' }}</td>
+                                    <td>
+                                        {% if duty.vehicle %}
+                                            <span class="badge bg-primary">{{ duty.vehicle.reg_no }}</span>
+                                            <small class="text-muted d-block">{{ duty.vehicle.model }}</small>
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ duty.start_time.strftime('%H:%M') if duty.start_time else 'N/A' }}</td>
+                                    <td>{{ duty.end_time.strftime('%H:%M') if duty.end_time else 'N/A' }}</td>
+                                    <td>
+                                        {% if duty.end_time and duty.start_time %}
+                                            {{ ((duty.end_time - duty.start_time).total_seconds() / 3600)|round(1) }}h
+                                        {% elif duty.status == 'ongoing' %}
+                                            <span class="text-success">Ongoing</span>
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if duty.status == 'ongoing' %}
+                                            <span class="badge bg-success">Ongoing</span>
+                                        {% elif duty.status == 'completed' %}
+                                            <span class="badge bg-secondary">Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">{{ duty.status|title }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set end_log = duty.duty_logs.filter_by(log_type='end').first() %}
+                                        {% if end_log and end_log.daily_pay %}
+                                            <span class="text-success">₹{{ "%.2f"|format(end_log.daily_pay) }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if duties.pages > 1 %}
+                    <nav aria-label="Duties pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if duties.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('driver.duties', page=duties.prev_num) }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for page_num in duties.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != duties.page %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('driver.duties', page=page_num) }}">{{ page_num }}</a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ page_num }}</span>
+                                        </li>
+                                    {% endif %}
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if duties.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('driver.duties', page=duties.next_num) }}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-inbox fa-4x mb-3"></i>
+                        <h5>No Duties Found</h5>
+                        <p>You haven't started any duties yet.</p>
+                        {% if driver.status == 'active' %}
+                            <a href="{{ url_for('driver.start_duty') }}" class="btn btn-success">
+                                <i class="fas fa-play me-2"></i>Start Your First Duty
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

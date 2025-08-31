@@ -312,3 +312,23 @@ def earnings():
                          monthly_earnings=monthly_earnings,
                          daily_earnings=daily_earnings,
                          salary_statements=salary_statements)
+
+@driver_bp.route('/duties')
+@login_required
+def duties():
+    if current_user.role != 'driver':
+        flash('Access denied', 'error')
+        return redirect(url_for('index'))
+    
+    driver = Driver.query.filter_by(user_id=current_user.id).first()
+    if not driver:
+        flash('Please complete your profile first', 'warning')
+        return redirect(url_for('driver.profile'))
+    
+    # Get all duties for this driver with pagination
+    page = request.args.get('page', 1, type=int)
+    duties = Duty.query.filter_by(driver_id=driver.id).order_by(
+        Duty.created_at.desc()
+    ).paginate(page=page, per_page=10, error_out=False)
+    
+    return render_template('driver/duties.html', duties=duties)

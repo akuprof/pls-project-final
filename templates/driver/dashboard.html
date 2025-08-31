@@ -211,7 +211,7 @@
     // Update duty duration in real-time
     function updateDutyDuration() {
         const durationElement = document.getElementById('duty-duration');
-        if (durationElement) {
+        if (durationElement && durationElement.dataset.start) {
             const startTime = new Date(durationElement.dataset.start);
             const now = new Date();
             const diff = now - startTime;
@@ -221,8 +221,9 @@
         }
     }
 
-    // Update every minute
-    if (document.getElementById('duty-duration')) {
+    // Update every minute only if element exists
+    const durationElement = document.getElementById('duty-duration');
+    if (durationElement && durationElement.dataset.start) {
         updateDutyDuration();
         setInterval(updateDutyDuration, 60000);
     }

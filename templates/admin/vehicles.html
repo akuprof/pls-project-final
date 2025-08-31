@@ -105,7 +105,8 @@
                                     </td>
                                     <td>
                                         {% if vehicle.fitness_expiry %}
-                                            {% set days_left = (vehicle.fitness_expiry - moment.utcnow().date()).days %}
+                                            {% set today = moment().utcnow().date() %}
+                                            {% set days_left = (vehicle.fitness_expiry - today).days %}
                                             {% if days_left > 30 %}
                                                 <span class="badge bg-success">Valid</span>
                                                 <small class="d-block text-muted">{{ vehicle.fitness_expiry.strftime('%Y-%m-%d') }}</small>
@@ -192,7 +193,7 @@
                             </div>
                         {% endif %}
                     </div>
-                    
+
                     <div class="mb-3">
                         {{ form.model.label(class="form-label") }}
                         {{ form.model(class="form-control", placeholder="e.g., Maruti Swift Dzire") }}
@@ -202,7 +203,7 @@
                             </div>
                         {% endif %}
                     </div>
-                    
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
@@ -227,7 +228,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="mb-3">
                         {{ form.status.label(class="form-label") }}
                         {{ form.status(class="form-select") }}

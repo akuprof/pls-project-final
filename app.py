@@ -5,6 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
+from datetime import datetime
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -39,6 +40,12 @@ db.init_app(app)
 login_manager.init_app(app)
 login_manager.login_view = 'auth.login'
 login_manager.login_message = 'Please log in to access this page.'
+login_manager.login_message_category = 'info'
+
+# Add template context processor for date functions
+@app.context_processor
+def inject_moment():
+    return {'moment': datetime}
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -48,14 +55,14 @@ def load_user(user_id):
 with app.app_context():
     # Import models to ensure tables are created
     import models
-    
+
     # Create all tables
     db.create_all()
-    
+
     # Create default admin user if it doesn't exist
     from models import User
     from werkzeug.security import generate_password_hash
-    
+
     admin = User.query.filter_by(phone='admin').first()
     if not admin:
         admin_user = User(
@@ -79,11 +86,6 @@ app.register_blueprint(admin_bp, url_prefix='/admin')
 
 from flask import render_template, redirect, url_for
 from flask_login import current_user
-from datetime import datetime
-
-@app.context_processor
-def inject_datetime():
-    return {'moment': datetime}
 
 @app.route('/')
 def index():

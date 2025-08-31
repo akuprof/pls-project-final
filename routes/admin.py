@@ -75,21 +75,50 @@ def drivers():
     from app import db
     from models import Driver, User
     
-    drivers = db.session.query(Driver, User).join(
-        User, Driver.user_id == User.id
-    ).order_by(Driver.created_at.desc()).all()
+    page = request.args.get('page', 1, type=int)
+    status_filter = request.args.get('status', 'all')
     
-    return render_template('admin/drivers.html', drivers=drivers)
+    query = db.session.query(Driver, User).join(User, Driver.user_id == User.id)
+    
+    if status_filter != 'all':
+        query = query.filter(Driver.status == status_filter)
+    
+    drivers = query.order_by(Driver.created_at.desc()).paginate(
+        page=page, per_page=10, error_out=False
+    )
+    
+    return render_template('admin/drivers.html', drivers=drivers, status_filter=status_filter)
 
-@admin_bp.route('/vehicles')
+@admin_bp.route('/vehicles', methods=['GET', 'POST'])
 @login_required
 @admin_required  
 def vehicles():
     from app import db
     from models import Vehicle
+    from forms import VehicleForm
+    
+    form = VehicleForm()
+    
+    if form.validate_on_submit():
+        # Check if registration number already exists
+        existing_vehicle = Vehicle.query.filter_by(reg_no=form.reg_no.data).first()
+        if existing_vehicle:
+            flash('Vehicle with this registration number already exists', 'error')
+        else:
+            vehicle = Vehicle(
+                reg_no=form.reg_no.data,
+                model=form.model.data,
+                insurance_expiry=form.insurance_expiry.data,
+                fitness_expiry=form.fitness_expiry.data,
+                status=form.status.data
+            )
+            db.session.add(vehicle)
+            db.session.commit()
+            flash('Vehicle added successfully', 'success')
+            return redirect(url_for('admin.vehicles'))
     
     vehicles = Vehicle.query.order_by(Vehicle.created_at.desc()).all()
-    return render_template('admin/vehicles.html', vehicles=vehicles)
+    return render_template('admin/vehicles.html', vehicles=vehicles, form=form)
 
 @admin_bp.route('/vehicles/add', methods=['GET', 'POST'])
 @login_required
@@ -115,6 +144,74 @@ def add_vehicle():
         return redirect(url_for('admin.vehicles'))
     
     return render_template('admin/add_vehicle.html', form=form)
+
+@admin_bp.route('/vehicles/<int:vehicle_id>/delete', methods=['POST'])
+@login_required
+@admin_required
+def delete_vehicle(vehicle_id):
+    from app import db
+    from models import Vehicle, Duty
+    
+    vehicle = Vehicle.query.get_or_404(vehicle_id)
+    
+    # Check if vehicle is currently assigned
+    ongoing_duty = Duty.query.filter_by(vehicle_id=vehicle_id, status='ongoing').first()
+    if ongoing_duty:
+        flash('Cannot delete vehicle that is currently assigned to a duty', 'error')
+    else:
+        db.session.delete(vehicle)
+        db.session.commit()
+        flash('Vehicle deleted successfully', 'success')
+    
+    return redirect(url_for('admin.vehicles'))
+
+@admin_bp.route('/drivers/<int:driver_id>/approve', methods=['POST'])
+@login_required
+@admin_required
+def approve_driver(driver_id):
+    from app import db
+    from models import Driver
+    
+    driver = Driver.query.get_or_404(driver_id)
+    driver.status = 'active'
+    db.session.commit()
+    flash(f'Driver {driver.user.full_name} approved successfully', 'success')
+    return redirect(url_for('admin.drivers'))
+
+@admin_bp.route('/drivers/<int:driver_id>/reject', methods=['POST'])
+@login_required
+@admin_required
+def reject_driver(driver_id):
+    from app import db
+    from models import Driver
+    
+    driver = Driver.query.get_or_404(driver_id)
+    driver.status = 'rejected'
+    db.session.commit()
+    flash(f'Driver {driver.user.full_name} rejected', 'warning')
+    return redirect(url_for('admin.drivers'))
+
+@admin_bp.route('/drivers/<int:driver_id>/terminate', methods=['POST'])
+@login_required
+@admin_required
+def terminate_driver(driver_id):
+    from app import db
+    from models import Driver, Duty, Vehicle
+    
+    driver = Driver.query.get_or_404(driver_id)
+    driver.status = 'terminated'
+    
+    # End any ongoing duties
+    ongoing_duties = Duty.query.filter_by(driver_id=driver_id, status='ongoing').all()
+    for duty in ongoing_duties:
+        duty.status = 'completed'
+        duty.end_time = datetime.utcnow()
+        if duty.vehicle:
+            duty.vehicle.status = 'available'
+    
+    db.session.commit()
+    flash(f'Driver {driver.user.full_name} terminated', 'info')
+    return redirect(url_for('admin.drivers'))
 
 @admin_bp.route('/duties')
 @login_required
@@ -428,6 +525,48 @@ def generate_penalties_report(date_from, date_to, driver_id=None):
         'penalties': penalties,
         'penalty_summary': penalty_summary
     }
+
+@admin_bp.route('/penalties')
+@login_required
+@admin_required
+def penalties():
+    from app import db
+    from models import Penalty, Driver, User
+    
+    penalties = db.session.query(Penalty, Driver, User).join(
+        Driver, Penalty.driver_id == Driver.id
+    ).join(
+        User, Driver.user_id == User.id
+    ).order_by(Penalty.created_at.desc()).all()
+    
+    return render_template('admin/penalties.html', penalties=penalties)
+
+@admin_bp.route('/penalties/add/<int:driver_id>', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def add_penalty(driver_id):
+    from app import db
+    from models import Penalty, Driver, User
+    from forms import PenaltyForm
+    
+    driver = db.session.query(Driver, User).join(
+        User, Driver.user_id == User.id
+    ).filter(Driver.id == driver_id).first_or_404()
+    
+    form = PenaltyForm()
+    
+    if form.validate_on_submit():
+        penalty = Penalty(
+            driver_id=driver_id,
+            reason=form.reason.data,
+            amount=form.amount.data
+        )
+        db.session.add(penalty)
+        db.session.commit()
+        flash(f'Penalty added for {driver.User.full_name}', 'success')
+        return redirect(url_for('admin.penalties'))
+    
+    return render_template('admin/add_penalty.html', form=form, driver=driver)
 
 def generate_pdf_report(form):
     """Generate and return PDF report using ReportLab"""
